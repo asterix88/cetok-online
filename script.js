@@ -283,6 +283,7 @@ async function loadData(){
     stokPage = 1;
     populateLocationFilter();
     renderStats(); renderStokSheet();
+    bukaLinkAmbil();   // link ambil dari WA bot (link-ambil.js)
   }catch(e){
     showFatalError('Gagal memuat data stok dari Supabase: ' + (e.message||e));
     renderStats(); renderStokSheet();
