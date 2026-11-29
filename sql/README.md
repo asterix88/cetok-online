@@ -12,6 +12,7 @@ File SQL dijalankan manual di **Supabase Dashboard > SQL Editor**, berurutan ses
 | `06-wo-ambil.sql` | WO pengambilan di riwayat (terpisah dari WO input), format WO 12 angka bebas awalan | belum dijalankan (setelah 05) |
 | `08-ubah-aging.sql` | Fungsi `ubah_aging_part` (admin): ganti tanggal mulai aging dari tombol edit baris stok | belum dijalankan (setelah 04) |
 | `09-log-admin.sql` | Tabel `log_admin` (tidak bisa diubah/dihapus), trigger pencatat di stok & riwayat, tanda aksi di fungsi admin, `get_log_admin` | belum dijalankan (setelah 03, dan setelah 08 kalau ada) |
+| `10-wo-kosong-saat-habis.sql` | WO baris stok otomatis kosong saat qty habis (WO lama tetap di riwayat); `input_barang` memakai ulang baris kosong, jadi part bekas tanpa WO masuk ke baris yang sama | belum dijalankan (setelah 03 dan 04) |
 
 ## Urutan pasang login NRP
 
