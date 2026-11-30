@@ -163,10 +163,9 @@
 
 /* =====================================================================
    DESKTOP: TABEL STOK SESUAI MOCKUP
-   Kolom Part (nama + parts number), Unit, Status, WO, Lokasi, Qty,
+   Kolom Unit, Part Name, PN / PN SAP, Status, WO, Lokasi, Qty,
    Keterangan, Aging.
    ===================================================================== */
-.th-desktop{display:none;}
 
 @media (min-width:900px){
   /* ---------- Alat filter satu baris ---------- */
@@ -178,24 +177,23 @@
   #urutBtn{order:4;min-width:0;}
 
   /* ---------- Tabel stok ---------- */
-  .th-hp{display:none;}
-  .th-desktop{display:inline;}
   #tab-stok .card{padding:0;overflow:hidden;}
   #tab-stok table{font-size:13.5px;}
   #tab-stok th{padding:12px 14px;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;border-bottom:1px solid var(--border);}
   #tab-stok td{padding:13px 14px;vertical-align:top;}
-  /* No & Parts Number disembunyikan: parts number tampil di bawah nama part */
-  #tab-stok th:nth-child(1),#tab-stok td:nth-child(1),
-  #tab-stok th:nth-child(2),#tab-stok td.pn{display:none;}
-  #tab-stok td.part-col{display:flex;flex-direction:column;gap:3px;}
-  #tab-stok td.part-col .m-name{order:1;font-weight:600;}
-  #tab-stok td.part-col .m-pn{order:2;display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--text-muted);}
+  #tab-stok td.part-col .m-name{font-weight:600;}
   #tab-stok td.part-col .m-note{display:none;}
+  /* Kolom PN / PN SAP (pn-sap.js) */
+  #tab-stok td.pn-gabung{white-space:nowrap;font-size:12.5px;}
   #tab-stok td.unit-col,#tab-stok td.wo-col{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;}
   #tab-stok td.loc,#tab-stok td.loc .hl-loc{font-weight:400;}
   #tab-stok td.qty{font-family:'Inter',sans-serif;font-weight:500;}
   #tab-stok th.ket-col,#tab-stok td.ket-col{max-width:200px;}
   #tab-stok .pagination{padding:12px 14px;border-top:1px solid var(--border);}
+}
+/* Laptop 1280-an: jarak antar kolom dirapatkan supaya 10 kolom muat tanpa geser */
+@media (min-width:900px) and (max-width:1365px){
+  #tab-stok th,#tab-stok td{padding-left:10px;padding-right:10px;}
 }
 
 
@@ -356,3 +354,13 @@
   .fp-ada.cocok .fp-ada-lok{color:var(--amber);}
   .fp-ada-qty{font-family:'Oswald',sans-serif;font-weight:600;font-size:20px;line-height:1.1;}
 }
+
+
+/* =====================================================================
+   PN / PN SAP (pn-sap.js): dua baris berlabel, di tabel dan kartu HP
+   ===================================================================== */
+.pn-baris{display:flex;gap:8px;}
+.pn-baris + .pn-baris{margin-top:3px;}
+.pn-label{flex:none;width:52px;color:var(--text-muted);}
+.pn-kosong{color:var(--text-muted);}
+.sk-pn .mono{color:var(--text);}

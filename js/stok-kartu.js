@@ -2,11 +2,11 @@
 // stok-kartu.js -- Kartu stok untuk layar HP (< 900px)
 //
 // Sesuai mockup hp-stok.png:
-//   kiri  : nama part, parts number, unit + status, lokasi · WO
+//   kiri  : nama part, PN + PN SAP (pn-sap.js), unit + status, lokasi · WO
 //   kanan : qty besar, aging "N hari" + tanggal mulai aging
 // Desktop tetap memakai tabel. Keduanya diisi oleh renderStokSheet()
 // (script.js); CSS yang memilih mana yang tampil.
-// File ini dimuat SETELAH script.js, wo.js, dan aging.js.
+// File ini dimuat SETELAH script.js, wo.js, aging.js, dan pn-sap.js.
 // =====================================================================
 
 function kartuStokHtml(p, q){
@@ -22,7 +22,7 @@ function kartuStokHtml(p, q){
     <div class="sk" data-id="${esc(p.id)}" tabindex="0">
       <div class="sk-kiri">
         <div class="sk-nama">${hl(p.desc, q)}</div>
-        <div class="sk-pn mono">${fmtPN(p.pn, q)}</div>
+        <div class="sk-pn">${duaPnHtml(p, q)}</div>
         <div class="sk-baris"><span class="mono">${esc(p.unit)}</span> ${statusBadge(p.status)}</div>
         <div class="sk-baris">${lokasi}${wo}</div>
         ${catatan}

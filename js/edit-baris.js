@@ -88,8 +88,8 @@ function ebDraftDari(p){
 function ebIsiBarisTabel(tr){
   const d = ebState.draft;
   tr.classList.add('eb-edit');
-  tr.querySelector('td.part-col').innerHTML =
-    ebIsian('desc', d, 'desc', 'Parts description') + ebIsian('pn', d, 'pn', 'Parts number');
+  tr.querySelector('td.part-col').innerHTML = ebIsian('desc', d, 'desc', 'Parts description');
+  tr.querySelector('td.pn-gabung').innerHTML = ebIsian('pn', d, 'pn', 'Parts number');
   tr.querySelector('td.unit-col').innerHTML = ebIsian('unit', d, 'unit', 'Unit');
   tr.querySelector('td.status-col').innerHTML = ebIsian('status', d, 'status', 'Status');
   tr.querySelector('td.wo-col').innerHTML = ebIsian('wo', d, 'wo', 'WO');

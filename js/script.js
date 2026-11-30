@@ -418,6 +418,7 @@ document.getElementById('stok_unit_filter').addEventListener('change', (e)=>{
 // tombol + daftar pilihan ini hanya tampilannya.
 function syncFilterButtons(){
   document.getElementById('stok_unit_filter').value = currentSheet === 'ALL' ? '' : currentSheet;
+  aturLabelUrutanBawaan();   // aging.js: "Terbaru" atau "Abjad A-Z"
   [['stok_loc_filter','locBtn'],['stok_unit_filter','unitBtn'],['stok_urut','urutBtn']].forEach(([selId,btnId])=>{
     const sel = document.getElementById(selId), btn = document.getElementById(btnId);
     if(!sel || !btn) return;
@@ -541,7 +542,7 @@ function getFilteredStokRows(skip){
   const q = document.getElementById('stok_search').value.trim().toLowerCase();
   let rows = (currentSheet==='ALL' || skip.unit) ? [...parts] : parts.filter(p=>p.unit===currentSheet);
   if(q){
-    rows = rows.filter(p=>p.pn.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || (p.wo || '').includes(q));
+    rows = rows.filter(p=>p.pn.toLowerCase().includes(q) || (p.pn_sap || '').toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || (p.wo || '').includes(q));
   }
   if(stokKosongOnly){
     rows = rows.filter(p=>Number(p.qty)<=0);
@@ -616,7 +617,7 @@ function renderStokSheet(){
   const startIdx = (stokPage - 1) * STOK_PAGE_SIZE;
   const pageRows = rows.slice(startIdx, startIdx + STOK_PAGE_SIZE);
 
-  tbody.innerHTML = pageRows.map((p,i)=>`<tr data-id="${esc(p.id)}" tabindex="0"><td>${startIdx+i+1}</td><td class="pn">${fmtPN(p.pn, q)}</td><td class="part-col"><span class="m-pn">${fmtPN(p.pn, q)}</span><span class="m-name">${hl(p.desc, q)}</span>${barisWoHpHtml(p, q)}${p.remarks?`<span class="m-note"><b>NOTE:</b> ${esc(p.remarks)}</span>`:''}</td><td class="unit-col">${esc(p.unit)}</td><td class="status-col">${statusBadge(p.status)}</td><td class="wo-col">${selWoHtml(p, q)}</td><td class="loc"><span class="hl-loc">${esc(p.loc||'-')}</span></td><td class="qty ${p.qty<=0?'low':''}">${p.qty}${agingHpHtml(p)}</td><td class="ket-col ${p.remarks?'has-remarks':''}" style="color:var(--text-muted);font-size:12.5px;">${esc(p.remarks||'-')}</td><td class="ag-col">${selAgingHtml(p)}</td>${ebSelAksiHtml()}</tr>`).join('');
+  tbody.innerHTML = pageRows.map(p=>`<tr data-id="${esc(p.id)}" tabindex="0"><td class="unit-col">${esc(p.unit)}</td><td class="part-col"><span class="m-name">${hl(p.desc, q)}</span>${barisWoHpHtml(p, q)}${p.remarks?`<span class="m-note"><b>NOTE:</b> ${esc(p.remarks)}</span>`:''}</td>${selPnHtml(p, q)}<td class="status-col">${statusBadge(p.status)}</td><td class="wo-col">${selWoHtml(p, q)}</td><td class="loc"><span class="hl-loc">${esc(p.loc||'-')}</span></td><td class="qty ${p.qty<=0?'low':''}">${p.qty}${agingHpHtml(p)}</td><td class="ket-col ${p.remarks?'has-remarks':''}" style="color:var(--text-muted);font-size:12.5px;">${esc(p.remarks||'-')}</td><td class="ag-col">${selAgingHtml(p)}</td>${ebSelAksiHtml()}</tr>`).join('');
   document.getElementById('stokKartu').innerHTML = pageRows.map(p=>kartuStokHtml(p, q)).join('');   // stok-kartu.js (HP)
   ebSetelahRender();   // edit-baris.js: tombol edit admin per baris
   markSelectedRow();
@@ -637,6 +638,7 @@ function exportStokExcel(){
   const dataForSheet = rows.map((p,i)=>({
     'No': i+1,
     'Parts Number': p.pn,
+    'PN SAP': p.pn_sap || '-',
     'Parts Description': p.desc,
     'Unit': p.unit,
     'Status': p.status || '-',
@@ -650,7 +652,7 @@ function exportStokExcel(){
 
   const ws = XLSX.utils.json_to_sheet(dataForSheet);
   ws['!cols'] = [
-    { wch: 5 }, { wch: 20 }, { wch: 34 }, { wch: 12 },
+    { wch: 5 }, { wch: 20 }, { wch: 14 }, { wch: 34 }, { wch: 12 },
     { wch: 10 }, { wch: 12 }, { wch: 26 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 22 }
   ];
 
@@ -1178,6 +1180,7 @@ function paDetailHtml(p){
       <div class="pa-qty ${empty?'zero':''}"><span class="n">${p.qty}</span><span class="l">${empty?'stok habis':'pcs tersedia'}</span></div>
       <dl class="pa-spec">
         <div><dt>Unit</dt><dd>${esc(p.unit)}</dd></div>
+        <div><dt>PN SAP</dt><dd class="mono">${esc(p.pn_sap||'-')}</dd></div>
         <div><dt>Lokasi</dt><dd>${esc(p.loc||'-')}</dd></div>
         <div><dt>Status</dt><dd>${statusBadge(p.status)}</dd></div>
         <div><dt>WO</dt><dd class="mono">${esc(p.wo||'-')}</dd></div>
