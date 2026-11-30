@@ -1219,7 +1219,7 @@ function paTransferHtml(p){
   const st = (p.status||'RFU').toUpperCase();
   return paContextHtml(p) + paStepperHtml(p.qty) + `
     <div class="field"><label for="pa_loc">Lokasi tujuan</label>
-      <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Lemari hijau">
+      <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau">
       ${chips.length ? `<div class="pa-chips">${chips.map(l=>`<button type="button" class="pa-chip" data-pa="loc" data-loc="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
     </div>
     <div class="field"><label for="pa_wo">No. WO</label>
@@ -1230,7 +1230,7 @@ function paTransferHtml(p){
         <label class="not ${st==='NOT RFU'?'on':''}"><input type="radio" name="pa_status" value="NOT RFU" ${st==='NOT RFU'?'checked':''}>NOT RFU</label>
       </div>
     </div>
-    <div class="field"><label for="pa_note">Keterangan <span class="pa-opt">(opsional)</span></label><input id="pa_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan" autocomplete="off"></div>
+    <div class="field"><label for="pa_note">Keterangan</label><input id="pa_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan" autocomplete="off"></div>
     <div class="field"><label for="pa_nama">Nama</label><input id="pa_nama" class="mono nama-login" value="${esc(namaLogin())}" readonly tabindex="-1"></div>
     <div class="pa-err" id="pa_err" role="alert"></div>
     <button type="button" class="btn btn-amber pa-submit" id="pa_submit" data-pa="submit-transfer" disabled>Pindahkan</button>`;

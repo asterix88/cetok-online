@@ -347,7 +347,6 @@
   .pa-seg label.on{background:var(--surface-2);color:var(--text);}
   .pa-seg label.on::before{content:"";width:7px;height:7px;border-radius:50%;margin-right:8px;background:var(--green);}
   .pa-seg label.on.not::before{background:var(--red);}
-  .pa-opt{font-weight:400;color:var(--text-muted);}
   .pa-err{color:var(--red);font-size:12.5px;min-height:1em;margin:0 0 10px;}
   .pa-submit{width:100%;min-height:50px;font-size:14.5px;}
 
