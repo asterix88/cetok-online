@@ -366,12 +366,12 @@ $function$;
 -- ---------------------------------------------------------------------
 -- 6. Pecah data lama: baris rotable dengan qty > 1
 --    Contoh: 1 baris qty 3 -> baris asal jadi qty 1 + 2 baris baru qty 1.
---    Status, WO, remarks, aging, dan tanggal input ikut baris asal.
+--    Status, WO, remarks, dan aging ikut baris asal.
 --    Riwayat tidak berubah. Kalau dijalankan ulang, tidak ada yang
 --    dipecah lagi karena semua sudah qty 1.
 -- ---------------------------------------------------------------------
-insert into public.stok (unit_model, parts_number, parts_description, lokasi, quantity, status_rfu, remarks, wo, aging_sejak, created_at)
-select s.unit_model, s.parts_number, s.parts_description, s.lokasi, 1, s.status_rfu, s.remarks, s.wo, s.aging_sejak, s.created_at
+insert into public.stok (unit_model, parts_number, parts_description, lokasi, quantity, status_rfu, remarks, wo, aging_sejak)
+select s.unit_model, s.parts_number, s.parts_description, s.lokasi, 1, s.status_rfu, s.remarks, s.wo, s.aging_sejak
 from public.stok s
 cross join generate_series(2, s.quantity)
 where s.is_filtered = false
