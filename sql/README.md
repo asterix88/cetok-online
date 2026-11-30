@@ -13,6 +13,7 @@ File SQL dijalankan manual di **Supabase Dashboard > SQL Editor**, berurutan ses
 | `08-ubah-aging.sql` | Fungsi `ubah_aging_part` (admin): ganti tanggal mulai aging dari tombol edit baris stok | sudah dijalankan |
 | `09-log-admin.sql` | Tabel `log_admin` (tidak bisa diubah/dihapus), trigger pencatat di stok & riwayat, tanda aksi di fungsi admin, `get_log_admin` | sudah dijalankan |
 | `10-wo-kosong-saat-habis.sql` | WO baris stok otomatis kosong saat qty habis (WO lama tetap di riwayat); `input_barang` memakai ulang baris kosong, jadi part bekas tanpa WO masuk ke baris yang sama | sudah dijalankan |
+| `11-baris-rotable-qty-satu.sql` | Part di 7 lokasi rotable: satu baris = satu komponen (qty 1). Input qty N jadi N baris, Ambil mengubah status jadi NOT RFU (qty tetap), Transfer memindahkan barisnya sendiri. Part lokasi lain tetap digabung. Data lama qty > 1 dipecah | sudah dijalankan (30 Nov 2026) |
 
 ## Urutan pasang login NRP
 

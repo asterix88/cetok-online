@@ -61,38 +61,27 @@ function panelKosongHtml(judul){
 
 // ---------- Panel Ambil ----------
 
+const STATUS_SETELAH_AMBIL = 'NOT RFU';
+
 function panelAmbilHtml(){
   const p = partById(ambilSelectedPartId);
   if(!p) return panelKosongHtml('Part dipilih');
 
-  const qty = Number(nilai('ax_qty'));
-  const sisa = qty > 0 ? p.qty - qty : null;
-  const sisaHtml = sisa === null ? '-' : `<b class="${sisa < 0 ? 'fp-kurang' : ''}">${sisa}</b>`;
-
+  // Baris tidak berkurang: status jadi NOT RFU, WO dikosongkan (lihat SQL 11)
   return kotakPartHtml('Part dipilih', p) + `
     <div class="fp-bagian">
-      ${baris('Stok tersedia', `<b>${p.qty}</b>`)}
-      ${baris('Setelah diambil', sisaHtml)}
       ${baris('Lokasi', esc(p.loc || '-'))}
       ${baris('Aging', agingTeksHtml(p))}
+      ${baris('Setelah diambil', statusBadge(STATUS_SETELAH_AMBIL))}
     </div>`;
 }
 
 
 // ---------- Panel Transfer ----------
 
-// Baris stok tujuan yang sudah ada (kunci sama seperti di database)
-function barisTujuanTransfer(p, lokasi, status, wo){
-  return parts.find(x =>
-    x.unit === p.unit && samaTeks(x.pn, p.pn) && samaTeks(x.loc, lokasi)
-    && x.status === status && (x.wo || '') === (wo || ''));
-}
-
 // Aging di tujuan mengikuti aturan sql/04-aging.sql:
-// baris tujuan sudah ada -> aging-nya tetap; status sama -> ikut dibawa; beda -> 0
-function agingTujuanHtml(p, lokasi, status, wo){
-  const tujuan = lokasi ? barisTujuanTransfer(p, lokasi, status, wo) : null;
-  if(tujuan) return agingTeksHtml(tujuan);
+// status sama -> aging ikut dibawa; status berganti -> mulai 0
+function agingTujuanHtml(p, status){
   if(status === p.status) return agingTeksHtml(p);
   return '<b>0</b> hari';
 }
@@ -116,7 +105,6 @@ function panelTransferHtml(){
   const woBaru = bacaWo('tf_wo');
   const woTujuan = woBaru || p.wo || '';
   const woLama = woTujuan !== (p.wo || '') ? p.wo : null;
-  const qty = Number(nilai('tf_qty'));
 
   const rute = `
     <div class="fp-bagian">
@@ -129,13 +117,24 @@ function panelTransferHtml(){
 
   return kotakPartHtml('Part dipilih', p) + rute + `
     <div class="fp-bagian">
-      ${baris('Qty dipindah', qty > 0 ? `<b class="${qty > p.qty ? 'fp-kurang' : ''}">${qty}</b> dari ${p.qty}` : `- dari ${p.qty}`)}
-      ${baris('Aging di tujuan', agingTujuanHtml(p, lokasi, status, woTujuan))}
+      ${baris('Aging di tujuan', agingTujuanHtml(p, status))}
     </div>`;
 }
 
 
 // ---------- Panel Input ----------
+
+// { contoh: baris pertama, jumlah: banyak baris } per lokasi + status + WO
+function kelompokkanBaris(daftar){
+  const grup = new Map();
+  daftar.forEach(p => {
+    const kunci = [String(p.loc || '').toLowerCase(), p.status, p.wo || ''].join('|');
+    const k = grup.get(kunci) || { contoh: p, jumlah: 0 };
+    k.jumlah += Number(p.qty) || 0;
+    grup.set(kunci, k);
+  });
+  return [...grup.values()];
+}
 
 function panelInputHtml(){
   const unit = document.getElementById('in_unit').value;
@@ -145,16 +144,13 @@ function panelInputHtml(){
     return `<div class="fp-bagian"><div class="fp-judul">Sudah ada di stok</div><div class="fp-kosong">Belum ada.</div></div>`;
   }
 
-  // Baris yang akan bertambah qty-nya kalau disimpan (lokasi, status, WO sama)
-  const lokasi = nilai('in_loc'), status = document.getElementById('in_status').value, wo = bacaWo('in_wo');
-  const daftar = ada.map(p => {
-    const cocok = samaTeks(p.loc, lokasi) && p.status === status && (p.wo || '') === wo;
-    return `
-      <div class="fp-ada ${cocok ? 'cocok' : ''}">
-        <div><b class="fp-ada-lok">${esc(p.loc || '-')}</b><div class="fp-label">${statusBadge(p.status)}${chipWoHtml({ wo: p.wo })}</div></div>
-        <div class="fp-ada-qty">${p.qty}</div>
-      </div>`;
-  }).join('');
+  // Satu baris = satu komponen, jadi baris kembar dihitung per
+  // lokasi + status + WO. Input selalu menambah baris baru.
+  const daftar = kelompokkanBaris(ada).map(k => `
+      <div class="fp-ada">
+        <div><b class="fp-ada-lok">${esc(k.contoh.loc || '-')}</b><div class="fp-label">${statusBadge(k.contoh.status)}${chipWoHtml({ wo: k.contoh.wo })}</div></div>
+        <div class="fp-ada-qty">${k.jumlah}</div>
+      </div>`).join('');
 
   return `
     <div class="fp-bagian">

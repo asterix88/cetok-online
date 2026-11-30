@@ -27,7 +27,7 @@ function bukaLinkAmbil(){
 
   switchTab('ambil');
   selectAmbilPart(part.id);
-  document.getElementById('ax_qty').focus();
+  document.getElementById('ax_note').focus();
 }
 
 // Buang ?ambil=... dari alamat supaya refresh tidak membuka part yang sama lagi

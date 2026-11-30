@@ -102,7 +102,7 @@ function sarankanPartDariWo(){
 function pilihPartDariWo(id){
   document.getElementById('ax_wo_matches').innerHTML = '';
   selectAmbilPart(id);   // isi Parts Number + kartu part (script.js)
-  document.getElementById('ax_qty').focus();
+  document.getElementById('ax_note').focus();
 }
 
 document.getElementById('ax_wo').addEventListener('input', sarankanPartDariWo);
