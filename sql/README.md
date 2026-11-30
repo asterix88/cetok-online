@@ -6,13 +6,13 @@ File SQL dijalankan manual di **Supabase Dashboard > SQL Editor**, berurutan ses
 |---|---|---|
 | `01-login-nrp.sql` | Tabel `karyawan`, fungsi login NRP, fungsi admin cek kolom `admin = 'ya'` | sudah dijalankan (23 Nov 2026) |
 | `02-data-karyawan.sql` | Daftar akun karyawan | **tidak disimpan di GitHub** (repo publik, berisi data pribadi) |
-| `03-wo.sql` | Kolom WO di stok & riwayat, NRP pencatat di riwayat, fungsi `ubah_wo_part` (admin) | belum dijalankan |
-| `04-aging.sql` | Kolom `aging_sejak` di stok + trigger reset saat status berganti | belum dijalankan (setelah 03) |
-| `05-riwayat-jenis.sql` | Filter Riwayat: Ambil dan Transfer dipisah | belum dijalankan (setelah 03) |
-| `06-wo-ambil.sql` | WO pengambilan di riwayat (terpisah dari WO input), format WO 12 angka bebas awalan | belum dijalankan (setelah 05) |
-| `08-ubah-aging.sql` | Fungsi `ubah_aging_part` (admin): ganti tanggal mulai aging dari tombol edit baris stok | belum dijalankan (setelah 04) |
-| `09-log-admin.sql` | Tabel `log_admin` (tidak bisa diubah/dihapus), trigger pencatat di stok & riwayat, tanda aksi di fungsi admin, `get_log_admin` | belum dijalankan (setelah 03, dan setelah 08 kalau ada) |
-| `10-wo-kosong-saat-habis.sql` | WO baris stok otomatis kosong saat qty habis (WO lama tetap di riwayat); `input_barang` memakai ulang baris kosong, jadi part bekas tanpa WO masuk ke baris yang sama | belum dijalankan (setelah 03 dan 04) |
+| `03-wo.sql` | Kolom WO di stok & riwayat, NRP pencatat di riwayat, fungsi `ubah_wo_part` (admin) | sudah dijalankan |
+| `04-aging.sql` | Kolom `aging_sejak` di stok + trigger reset saat status berganti | sudah dijalankan |
+| `05-riwayat-jenis.sql` | Filter Riwayat: Ambil dan Transfer dipisah | sudah dijalankan |
+| `06-wo-ambil.sql` | WO pengambilan di riwayat (terpisah dari WO input), format WO 12 angka bebas awalan | sudah dijalankan |
+| `08-ubah-aging.sql` | Fungsi `ubah_aging_part` (admin): ganti tanggal mulai aging dari tombol edit baris stok | sudah dijalankan |
+| `09-log-admin.sql` | Tabel `log_admin` (tidak bisa diubah/dihapus), trigger pencatat di stok & riwayat, tanda aksi di fungsi admin, `get_log_admin` | sudah dijalankan |
+| `10-wo-kosong-saat-habis.sql` | WO baris stok otomatis kosong saat qty habis (WO lama tetap di riwayat); `input_barang` memakai ulang baris kosong, jadi part bekas tanpa WO masuk ke baris yang sama | sudah dijalankan |
 
 ## Urutan pasang login NRP
 

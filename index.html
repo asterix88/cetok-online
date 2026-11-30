@@ -17,11 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="tata-letak.css">
-<link rel="stylesheet" href="tema-hidup.css">
-<link rel="stylesheet" href="edit-baris.css">
-<link rel="stylesheet" href="log-admin.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/tata-letak.css">
+<link rel="stylesheet" href="css/tema-hidup.css">
+<link rel="stylesheet" href="css/edit-baris.css">
+<link rel="stylesheet" href="css/log-admin.css">
 </head>
 <body class="cek-sesi" data-tab="stok">
 <!-- ================= LOGIN NRP (diatur oleh auth.js) =================
@@ -160,7 +160,7 @@
         <div class="form-bagian"><h3 class="form-judul">Part</h3><div class="form-grid">
           <!-- WO input paling atas: ketik WO yang melekat di part, part yang cocok langsung disarankan (wo.js) -->
           <div class="field"><label for="ax_wo">WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="ax_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Cari part lewat WO"></div><div id="ax_wo_matches"></div></div>
-          <div class="field"><label>Parts Number</label><input id="ax_pn" class="mono" placeholder="Ketik parts number atau nama part..."><div id="ax_matches"></div></div>
+          <div class="field"><label>Parts Number</label><input id="ax_pn" class="mono" placeholder="Ketik parts number atau nama part"><div id="ax_matches"></div></div>
           <div id="ax_found" class="span2"></div>
         </div></div>
         <div class="form-bagian"><h3 class="form-judul">Pengambilan</h3><div class="form-grid">
@@ -181,11 +181,11 @@
       <div class="form-v2">
       <div class="card form-kartu">
         <div class="form-bagian"><h3 class="form-judul">Part</h3><div class="form-grid">
-          <div class="field span2"><label>Parts Number</label><input id="tf_pn" class="mono" placeholder="Ketik parts number atau nama part..."><div id="tf_matches"></div></div>
+          <div class="field span2"><label>Parts Number</label><input id="tf_pn" class="mono" placeholder="Ketik parts number atau nama part"><div id="tf_matches"></div></div>
           <div id="tf_found" class="span2"></div>
         </div></div>
         <div class="form-bagian"><h3 class="form-judul">Tujuan</h3><div class="form-grid">
-          <div class="field"><label>Lokasi Tujuan</label><input id="tf_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Trackindo, Rak abu, Laydown"></div>
+          <div class="field"><label>Lokasi Tujuan</label><input id="tf_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau"></div>
           <div class="field"><label>Status Tujuan</label>
             <select id="tf_status">
               <option value="RFU">RFU</option>
@@ -195,7 +195,7 @@
           <div class="field"><label>Quantity Dipindah</label><div class="qty-step"><button type="button" class="qs-btn" data-langkah="-1" data-untuk="tf_qty" aria-label="Kurangi" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input id="tf_qty" type="number" min="1" class="mono" placeholder="0"><button type="button" class="qs-btn" data-langkah="1" data-untuk="tf_qty" aria-label="Tambah" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
           <!-- Kosong = WO lama ikut pindah. Diisi = WO baru menggantikan. -->
           <div class="field"><label for="tf_wo">No. WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="tf_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
-          <div class="field span2"><label>Keterangan <span class="opsional">(opsional)</span></label><input id="tf_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan"></div>
+          <div class="field span2"><label>Keterangan</label><input id="tf_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan"></div>
         </div></div>
         <div class="form-kaki">
           <div class="field"><label>Nama</label><input id="tf_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
@@ -211,10 +211,10 @@
         <div class="form-bagian"><h3 class="form-judul">Part</h3><div class="form-grid">
           <div class="field"><label>Unit Model</label><select id="in_unit"></select></div>
           <div class="field"><label>Parts Number</label><input id="in_pn" class="mono" placeholder="cth: 07040-11209"><div id="in_matches"></div></div>
-          <div class="field span2"><label>Parts Description</label><input id="in_desc" class="mono" placeholder="cth: Plug final drive"></div>
+          <div class="field span2"><label>Parts Description</label><input id="in_desc" class="mono" placeholder="cth: Starting motor"></div>
         </div></div>
         <div class="form-bagian"><h3 class="form-judul">Penyimpanan</h3><div class="form-grid">
-          <div class="field"><label>Lokasi Penyimpanan</label><input id="in_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Rak abu, Lemari hijau, Laydown"></div>
+          <div class="field"><label>Lokasi Penyimpanan</label><input id="in_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau"></div>
           <div class="field"><label for="in_wo">No. WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="in_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
           <datalist id="loc_datalist"></datalist>
           <div class="field"><label>Status</label>
@@ -224,7 +224,7 @@
             </select><div class="seg-status" data-untuk="in_status"><button type="button" data-nilai="RFU">RFU</button><button type="button" data-nilai="NOT RFU">NOT RFU</button></div>
           </div>
           <div class="field"><label>Quantity</label><div class="qty-step"><button type="button" class="qs-btn" data-langkah="-1" data-untuk="in_qty" aria-label="Kurangi" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input id="in_qty" type="number" min="1" class="mono" placeholder="0"><button type="button" class="qs-btn" data-langkah="1" data-untuk="in_qty" aria-label="Tambah" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
-          <div class="field span2"><label>Remarks</label><input id="in_remarks" class="mono" placeholder="cth: kondisi barang, catatan tambahan..."></div>
+          <div class="field span2"><label>Remarks</label><input id="in_remarks" class="mono" placeholder="cth: kondisi barang, catatan tambahan"></div>
         </div></div>
         <div class="form-kaki">
           <div class="field"><label>Nama Penginput</label><input id="in_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
@@ -235,7 +235,7 @@
       </div>
     </section>
     <section id="tab-riwayat" style="display:none;">
-      <div class="field"><input id="riwayat_search" placeholder="Cari parts number, nama part, atau WO..."></div>
+      <div class="field"><input id="riwayat_search" placeholder="Cari parts number, nama part, atau WO"></div>
       <div class="filter-row">
         <select id="filterType"><option value="">Semua Jenis</option><option value="masuk">Input</option><option value="keluar">Ambil</option><option value="transfer">Transfer</option></select>
         <!-- Filter jenis berupa tombol (riwayat-kartu.js) -->
@@ -302,16 +302,16 @@
   </div>
 </div>
 
-<script src="script.js"></script>
-<script src="wo.js"></script>
-<script src="aging.js"></script>
-<script src="riwayat-kartu.js"></script>
-<script src="stok-kartu.js"></script>
-<script src="edit-baris.js"></script>
-<script src="stok-filter.js"></script>
-<script src="form-desktop.js"></script>
-<script src="log-admin.js"></script>
-<script src="link-ambil.js"></script>
-<script src="auth.js"></script>
+<script src="js/script.js"></script>
+<script src="js/wo.js"></script>
+<script src="js/aging.js"></script>
+<script src="js/riwayat-kartu.js"></script>
+<script src="js/stok-kartu.js"></script>
+<script src="js/edit-baris.js"></script>
+<script src="js/stok-filter.js"></script>
+<script src="js/form-desktop.js"></script>
+<script src="js/log-admin.js"></script>
+<script src="js/link-ambil.js"></script>
+<script src="js/auth.js"></script>
 </body>
   </html>
