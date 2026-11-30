@@ -6,12 +6,14 @@ File SQL dijalankan manual di **Supabase Dashboard > SQL Editor**, berurutan ses
 |---|---|---|
 | `01-login-nrp.sql` | Tabel `karyawan`, fungsi login NRP, fungsi admin cek kolom `admin = 'ya'` | sudah dijalankan (23 Nov 2026) |
 | `02-data-karyawan.sql` | Daftar akun karyawan | **tidak disimpan di GitHub** (repo publik, berisi data pribadi) |
-| `03-wo.sql` | Kolom WO di stok & riwayat, NRP pencatat di riwayat, fungsi `ubah_wo_part` (admin) | belum dijalankan |
-| `04-aging.sql` | Kolom `aging_sejak` di stok + trigger reset saat status berganti | belum dijalankan (setelah 03) |
-| `05-riwayat-jenis.sql` | Filter Riwayat: Ambil dan Transfer dipisah | belum dijalankan (setelah 03) |
-| `06-wo-ambil.sql` | WO pengambilan di riwayat (terpisah dari WO input), format WO 12 angka bebas awalan | belum dijalankan (setelah 05) |
+| `03-wo.sql` | Kolom WO di stok & riwayat, NRP pencatat di riwayat, fungsi `ubah_wo_part` (admin) | sudah dijalankan |
+| `04-aging.sql` | Kolom `aging_sejak` di stok + trigger reset saat status berganti | sudah dijalankan |
+| `05-riwayat-jenis.sql` | Filter Riwayat: Ambil dan Transfer dipisah | sudah dijalankan |
+| `06-wo-ambil.sql` | WO pengambilan di riwayat (terpisah dari WO input), format WO 12 angka bebas awalan | sudah dijalankan |
 | `07-lokasi-tampil.sql` | Lokasi yang tampil di cetok-online: fungsi trigger `sync_stok_is_filtered` + update `is_filtered`, ditambah LEMARI HIJAU, LEMARI PLANNER, VENDOR | belum dijalankan |
-| `08-ubah-aging.sql` | Fungsi `ubah_aging_part` (admin): ganti tanggal mulai aging dari tombol edit baris stok | belum dijalankan (setelah 04) |
+| `08-ubah-aging.sql` | Fungsi `ubah_aging_part` (admin): ganti tanggal mulai aging dari tombol edit baris stok | sudah dijalankan |
+| `09-log-admin.sql` | Tabel `log_admin` (tidak bisa diubah/dihapus), trigger pencatat di stok & riwayat, tanda aksi di fungsi admin, `get_log_admin` | sudah dijalankan |
+| `10-wo-kosong-saat-habis.sql` | WO baris stok otomatis kosong saat qty habis (WO lama tetap di riwayat); `input_barang` memakai ulang baris kosong, jadi part bekas tanpa WO masuk ke baris yang sama | sudah dijalankan |
 
 ## Urutan pasang login NRP
 
@@ -58,3 +60,11 @@ update public.karyawan set admin = null where nrp = '12345678';
 -- karyawan keluar / pindah (tidak bisa masuk lagi, riwayat tetap ada)
 update public.karyawan set aktif = false where nrp = '12345678';
 ```
+
+## Urutan pasang Log Admin
+
+1. Jalankan `09-log-admin.sql` **sebelum** merge kode web Log Admin
+   (menu Log memanggil `get_log_admin`). Kode web lama tetap jalan setelah SQL ini.
+2. Kalau `08-ubah-aging.sql` dijalankan belakangan, jalankan `09-log-admin.sql`
+   sekali lagi supaya Ubah Aging ikut tercatat.
+3. Merge kode web (`log-admin.js`, `log-admin.css`).

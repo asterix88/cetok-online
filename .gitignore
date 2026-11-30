@@ -1,0 +1,7 @@
+# Data karyawan (nama, NRP) tidak boleh masuk repo publik
+sql/02-data-karyawan.sql
+
+# File lokal
+.env
+.DS_Store
+.vercel
