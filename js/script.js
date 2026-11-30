@@ -39,7 +39,7 @@ updateThemeIcon();
 // Dijadikan fungsi terpisah (bukan cuma di dalam listener klik tab) supaya
 // bisa dipanggil dari tempat lain juga, mis. saat kartu "Stok Kosong" diklik.
 // Judul halaman di desktop (tata-letak.css menyembunyikannya di HP)
-const JUDUL_TAB = { stok:'Stok', ambil:'Ambil', transfer:'Transfer', input:'Input', riwayat:'Riwayat', log:'Log Admin' };
+const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Transfer', input:'Input', riwayat:'Riwayat', log:'Log Admin' };
 
 function switchTab(tabName){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
@@ -657,11 +657,11 @@ function exportStokExcel(){
   ];
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Stok');
+  XLSX.utils.book_append_sheet(wb, ws, 'Komponen');
 
   const unitLabel = currentSheet === 'ALL' ? 'semua-unit' : currentSheet.toLowerCase().replace(/\s+/g, '-');
   const tanggal = new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb, `stok-${unitLabel}-${tanggal}.xlsx`);
+  XLSX.writeFile(wb, `komponen-${unitLabel}-${tanggal}.xlsx`);
 }
 document.getElementById('btnExportStok').addEventListener('click', exportStokExcel);
 
