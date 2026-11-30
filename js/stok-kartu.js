@@ -11,7 +11,7 @@
 
 function kartuStokHtml(p, q){
   const lokasi = esc(p.loc || '-');
-  const wo = p.wo ? ` · WO <span class="mono">${hl(p.wo, q)}</span>` : '';
+  const wo = p.wo ? ` · ${LABEL_WO_STOK} <span class="mono">${hl(p.wo, q)}</span>` : '';
   const hari = hariAging(p);
   const aging = hari === null ? '' : `
       <div class="sk-aging"><b>${hari}</b> hari</div>

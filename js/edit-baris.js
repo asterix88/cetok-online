@@ -92,7 +92,7 @@ function ebIsiBarisTabel(tr){
   tr.querySelector('td.pn-gabung').innerHTML = ebIsian('pn', d, 'pn', 'Parts number');
   tr.querySelector('td.unit-col').innerHTML = ebIsian('unit', d, 'unit', 'Unit');
   tr.querySelector('td.status-col').innerHTML = ebIsian('status', d, 'status', 'Status');
-  tr.querySelector('td.wo-col').innerHTML = ebIsian('wo', d, 'wo', 'WO');
+  tr.querySelector('td.wo-col').innerHTML = ebIsian('wo', d, 'wo', LABEL_WO_STOK);
   tr.querySelector('td.loc').innerHTML = ebIsian('loc', d, 'lok', 'Lokasi');
   tr.querySelector('td.qty').innerHTML = ebIsian('qty', d, 'qty', 'Qty');
   tr.querySelector('td.ket-col').innerHTML = ebIsian('remarks', d, 'ket', 'Keterangan');
@@ -118,7 +118,7 @@ function ebIsiKartu(kartu){
       ${isian('status', 'Status')}
       ${isian('loc', 'Lokasi')}
       ${isian('qty', 'Qty')}
-      ${isian('wo', 'WO')}
+      ${isian('wo', LABEL_WO_STOK)}
       ${isian('aging', 'Aging sejak')}
       ${isian('remarks', 'Keterangan', true)}
     </div>

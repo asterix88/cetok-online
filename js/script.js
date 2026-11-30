@@ -642,7 +642,7 @@ function exportStokExcel(){
     'Parts Description': p.desc,
     'Unit': p.unit,
     'Status': p.status || '-',
-    'WO': p.wo || '-',
+    [LABEL_WO_STOK]: p.wo || '-',
     'Lokasi': p.loc || '-',
     'Qty': Number(p.qty),
     'Aging (hari)': hariAging(p) === null ? '-' : hariAging(p),
@@ -1183,7 +1183,7 @@ function paDetailHtml(p){
         <div><dt>PN SAP</dt><dd class="mono">${esc(p.pn_sap||'-')}</dd></div>
         <div><dt>Lokasi</dt><dd>${esc(p.loc||'-')}</dd></div>
         <div><dt>Status</dt><dd>${statusBadge(p.status)}</dd></div>
-        <div><dt>WO</dt><dd class="mono">${esc(p.wo||'-')}</dd></div>
+        <div><dt>${LABEL_WO_STOK}</dt><dd class="mono">${esc(p.wo||'-')}</dd></div>
         <div><dt>Aging</dt><dd>${agingPanelHtml(p)}</dd></div>
       </dl>
     </div>
