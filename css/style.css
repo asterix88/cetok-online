@@ -99,7 +99,6 @@
   tr:last-child td{border-bottom:none;}
   td.pn{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.2px;color:var(--pn);white-space:normal;word-break:break-word;}
   /* (6) Desktop: parts number selalu satu baris, mis. 17A-71-12262A */
-  @media (min-width:681px){ #tab-stok th:nth-child(2), td.pn{white-space:nowrap;word-break:normal;} }
   td.unit-col,th.unit-col{white-space:nowrap;}
   td.qty{font-family:'Oswald',sans-serif;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;}
   td.loc{color:var(--text);font-weight:500;font-size:13px;}
@@ -110,7 +109,7 @@
   td.qty.low{color:var(--red);}
 
   /* Elemen khusus mobile di dalam sel deskripsi: disembunyikan di desktop */
-  .m-pn,.m-note{display:none;}
+  .m-note{display:none;}
 
   /* --- Tampilan mobile: tetap TABEL, tapi dipadatkan --- */
   @media (max-width:680px){
@@ -119,12 +118,9 @@
     #tab-stok th{font-size:10px;padding:6px 4px;}
     #tab-stok td{padding:8px 4px;font-size:11.5px;vertical-align:top;}
     /* kolom yang digabung ke sel deskripsi / disembunyikan */
-    #tab-stok th:nth-child(1),#tab-stok td:nth-child(1),   /* No */
-    #tab-stok th:nth-child(2),#tab-stok td.pn,             /* Parts Number (tampil di sel deskripsi) */
     #tab-stok .ket-col{display:none;}                      /* Keterangan (tampil sebagai NOTE) */
     #tab-stok .wo-col{display:none;}                       /* WO (tampil sebagai baris "WO ..." di sel deskripsi) */
     #tab-stok .ag-col{display:none;}                       /* Aging (tampil kecil di bawah qty) */
-    #tab-stok .m-pn{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.2px;color:var(--pn);word-break:break-all;}
     #tab-stok .m-name{display:block;font-size:12.5px;font-weight:600;color:var(--text);line-height:1.3;margin:2px 0 0;}
     #tab-stok .m-note{display:block;font-size:10.5px;color:var(--text-muted);margin-top:3px;line-height:1.3;}
     #tab-stok .m-note b{font-weight:700;}

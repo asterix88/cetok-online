@@ -11,6 +11,8 @@
 
 const SATU_HARI_MS = 24 * 60 * 60 * 1000;
 const URUT_AGING_TERLAMA = 'aging';   // nilai opsi di <select id="stok_urut">
+const LABEL_URUT_TERBARU = 'Terbaru';
+const LABEL_URUT_ABJAD = 'Abjad A-Z';
 
 
 // ---------- Hitung ----------
@@ -68,7 +70,23 @@ function urutkanAgingTerlama(rows){
   return rows.slice().sort((a, b) => nilai(b) - nilai(a));
 }
 
+// Nama part A-Z (angka diurutkan sebagai angka), lalu PN kalau namanya sama
+function urutkanAbjad(rows){
+  const banding = (a, b) => String(a || '').localeCompare(String(b || ''), 'id', { numeric: true, sensitivity: 'base' });
+  return rows.slice().sort((a, b) => banding(a.desc, b.desc) || banding(a.pn, b.pn));
+}
+
+// Urutan bawaan: "Terbaru" kalau semua unit, "Abjad A-Z" kalau satu unit dipilih.
+// "Aging terlama" tetap bisa dipilih kapan saja.
+function filterUnitDipilih(){ return currentSheet !== 'ALL'; }
+
+function aturLabelUrutanBawaan(){
+  document.querySelector('#stok_urut option[value=""]').textContent =
+    filterUnitDipilih() ? LABEL_URUT_ABJAD : LABEL_URUT_TERBARU;
+}
+
 function pakaiUrutanStok(rows){
   const urut = document.getElementById('stok_urut').value;
-  return urut === URUT_AGING_TERLAMA ? urutkanAgingTerlama(rows) : rows;
+  if(urut === URUT_AGING_TERLAMA) return urutkanAgingTerlama(rows);
+  return filterUnitDipilih() ? urutkanAbjad(rows) : rows;
 }

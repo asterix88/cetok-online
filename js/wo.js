@@ -12,7 +12,7 @@
 //                    kolom WO Pengambilan (opsional) disimpan ke riwayat
 //   - Tab Transfer : kolom No. WO di bawah Lokasi Tujuan
 //                    (kosong = WO lama ikut pindah, diisi = WO baru)
-//   - Tab Stok     : kolom WO + pencarian ikut cek WO
+//   - Tab Stok     : kolom "WO/PO Repair" (LABEL_WO_STOK) + pencarian ikut cek WO
 //   - Tab Riwayat  : chip "WO ..." di tiap kartu, + chip "WO AMBIL ..."
 //
 // Penyimpanan & pengecekan akhir tetap di database (sql/03-wo.sql),
@@ -22,6 +22,8 @@
 // =====================================================================
 
 const PANJANG_WO = 12;
+// Nama kolom WO baris stok di tab Stok (tabel, kartu HP, panel detail, export)
+const LABEL_WO_STOK = 'WO/PO Repair';
 const POLA_WO = /^[0-9]{12}$/;          // 12 angka, sama dengan PANJANG_WO
 const CONTOH_WO = '200012345678';
 const PESAN_WO_SALAH = `Format WO harus ${PANJANG_WO} angka, cth: ${CONTOH_WO}`;
