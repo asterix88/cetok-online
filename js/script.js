@@ -138,8 +138,9 @@ let stokKosongOnly = false;
 // sudah kepanggil sekali lewat getAllData) ---
 const STOK_PAGE_SIZE = 20;
 
-// Satu baris stok = satu komponen fisik (qty selalu 1), sama seperti
-// spreadsheet. Ambil dan Transfer selalu memproses satu baris utuh.
+// Part rotable: satu baris stok = satu komponen fisik (qty selalu 1),
+// sama seperti spreadsheet. Ambil dan Transfer memproses satu baris utuh
+// (lihat sql/11-baris-rotable-qty-satu.sql).
 const QTY_PER_BARIS = 1;
 let stokPage = 1;
 
@@ -753,7 +754,7 @@ async function inputBarang(){
   try{
     const data = await runScript('inputBarang', unit, pn, desc, loc, qty, nama, status, remarks, wo);
     parts = data.parts; transactions = data.transactions;
-    toast(`Input tersimpan: ${qty} baris ${pn} di ${unit} (${status})`);
+    toast(`Input tersimpan untuk ${pn} di ${unit} (${status})`);
     document.getElementById('in_pn').value=''; document.getElementById('in_desc').value=''; document.getElementById('in_loc').value=''; document.getElementById('in_qty').value=''; document.getElementById('in_status').value='RFU'; document.getElementById('in_remarks').value=''; document.getElementById('in_wo').value='';
     currentSheet = unit; render();
   }catch(e){ toast('Gagal: ' + (e.message||e)); }
@@ -789,7 +790,7 @@ function pickInputSuggestion(id){
   document.getElementById('in_pn').value = p.pn;
   document.getElementById('in_desc').value = p.desc;
   // Ikut isikan lokasi & status dari part yang dipilih supaya cepat.
-  // Tiap komponen yang disimpan selalu jadi baris baru (qty 1).
+  // Di lokasi rotable tiap komponen selalu jadi baris baru (sql/11).
   document.getElementById('in_loc').value = p.loc || '';
   document.getElementById('in_status').value = (p.status || 'RFU').toUpperCase();
   document.getElementById('in_matches').innerHTML='';
