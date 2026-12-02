@@ -57,6 +57,8 @@
   nav.tabs button svg{width:18px;height:18px;flex-shrink:0;opacity:.85;}
   nav.tabs button.active{color:var(--amber);border-bottom-color:var(--amber);}
   nav.tabs button.active svg{opacity:1;}
+  /* Tab khusus admin (Input, Log) disembunyikan lewat atribut hidden */
+  nav.tabs button[hidden]{display:none;}
 
   main{padding:14px 16px 40px;flex:1;}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
