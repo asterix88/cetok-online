@@ -20,7 +20,7 @@ const POLA_KETERANGAN_TRANSFER = /^TRANSFER KE (.+?) \((RFU|NOT RFU)\)(?: - (.*)
 const JENIS_RIWAYAT = {
   input:    { label: 'Input',    tanda: '+' },
   ambil:    { label: 'Ambil',    tanda: '-' },
-  transfer: { label: 'Transfer', tanda: ''  },
+  transfer: { label: 'Update',   tanda: ''  },
 };
 
 const IKON_JENIS = {

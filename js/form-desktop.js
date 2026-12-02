@@ -108,7 +108,7 @@ function panelTransferHtml(){
 
   const rute = `
     <div class="fp-bagian">
-      <div class="fp-judul">Perpindahan</div>
+      <div class="fp-judul">Perubahan</div>
       <div class="fp-rute">
         ${titikRuteHtml('Dari', esc(p.loc || '-'), p.status, chipWoHtml({ wo: p.wo }), false)}
         ${titikRuteHtml('Ke', lokasi ? esc(lokasi) : '<span class="fp-kosong">-</span>', status, chipWoHtml({ wo: woTujuan, wo_lama: woLama }), true)}
