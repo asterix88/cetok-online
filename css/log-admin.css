@@ -4,9 +4,6 @@
    hanya tambahan untuk filter tanggal/admin dan daftar perubahan.
    ===================================================================== */
 
-/* Tombol menu disembunyikan untuk non-admin (nav.tabs button memakai display:flex) */
-#tabBtnLog[hidden]{display:none;}
-
 /* --- Filter: Dari / Sampai / Admin --- */
 .lg-filter{flex-wrap:wrap;}
 .lg-tanggal{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;}

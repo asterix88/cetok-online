@@ -96,12 +96,20 @@ function tampilkanLayarPinBaru(wajib){
   document.getElementById('pb_pin').focus();
 }
 
+// Tab Input hanya tampil untuk admin (kolom admin = 'ya' di tabel karyawan).
+// Karyawan biasa tetap bisa Ambil dan Update.
+function aturTabInput(){
+  document.getElementById('tabBtnInput').hidden = !isAdmin;
+  if(!isAdmin && document.body.dataset.tab === 'input') switchTab('stok');
+}
+
 function bukaAplikasi(){
   document.body.classList.remove('cek-sesi', 'belum-masuk');
   elLayarAuth.hidden = true;
 
   isAdmin = karyawanLogin.admin;
   aturMenuLogAdmin();   // menu Log Admin hanya untuk admin (log-admin.js)
+  aturTabInput();       // tab Input hanya untuk admin
   isiNamaOtomatis();
   isiMenuAkun();
   catatAktivitas(true);
