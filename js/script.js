@@ -39,7 +39,9 @@ updateThemeIcon();
 // Dijadikan fungsi terpisah (bukan cuma di dalam listener klik tab) supaya
 // bisa dipanggil dari tempat lain juga, mis. saat kartu "Stok Kosong" diklik.
 // Judul halaman di desktop (tata-letak.css menyembunyikannya di HP)
-const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Transfer', input:'Input', riwayat:'Riwayat', log:'Log Admin' };
+// Tombol simpan di panel Update (panel detail part)
+const LABEL_SIMPAN_UPDATE = 'Update komponen?';
+const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Update', input:'Input', riwayat:'Riwayat', log:'Log Admin' };
 
 function switchTab(tabName){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
@@ -856,8 +858,8 @@ async function ambilBarang(){
   updateAmbilButtonState();
 }
 
-// --- Tab Transfer: pindahkan satu baris part ke lokasi, status, atau WO
-// lain. Barisnya sendiri yang berubah, tidak digabung ke baris lain
+// --- Tab Update (nama lama: Transfer): ubah lokasi, status RFU/NOT RFU,
+// atau WO satu baris part. Boleh hanya ganti status tanpa pindah lokasi. Barisnya sendiri yang berubah, tidak digabung ke baris lain
 // (diatur di RPC transfer_stok).
 document.getElementById('tf_pn').addEventListener('input', function(e){
   const q = e.target.value.trim().toLowerCase();
@@ -882,8 +884,9 @@ function selectTransferPart(id){
   document.getElementById('tf_pn').value = p.pn;
   siapkanWoTransfer(p);
   document.getElementById('tf_found').innerHTML = `<div class="found-card"><div class="pn mono">${esc(p.pn)}</div><div class="nm">${esc(p.desc)}</div><div class="stok">Lokasi: ${esc(p.loc||'-')}${p.wo ? ' · WO <span class="mono">'+esc(p.wo)+'</span>' : ''} · Aging ${hariAging(p) ?? '-'} hari &nbsp;${statusBadge(p.status)}</div><span class="unit">${esc(p.unit)}</span></div>`;
-  // Status tujuan default disamakan dengan status asal -- user tinggal
-  // ubah kalau memang mau sekalian ganti status saat transfer.
+  // Lokasi & status diisi sesuai kondisi sekarang -- user tinggal ubah
+  // yang berubah saja (mis. hanya RFU -> NOT RFU tanpa pindah lokasi).
+  document.getElementById('tf_loc').value = (p.loc || '').toUpperCase();
   document.getElementById('tf_status').value = (p.status || 'RFU').toUpperCase();
   updateTransferButtonState();
   perbaruiFormDesktop();
@@ -902,20 +905,20 @@ async function transferBarang(){
   if(!nama){ toast('Nama wajib diisi'); return; }
   const woTetap = !wo || wo === (part.wo || '');
   if(destLoc.toLowerCase() === (part.loc||'').trim().toLowerCase() && destStatus === (part.status||'').toUpperCase() && woTetap){
-    toast('Lokasi, status & WO tujuan sama dengan asal -- tidak ada yang perlu dipindah'); return;
+    toast('Tidak ada perubahan: lokasi, status, dan WO masih sama'); return;
   }
 
   const btn = document.getElementById('btnTransfer'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('transferStok', part.id, QTY_PER_BARIS, destLoc, destStatus, note, nama, wo);
     parts = data.parts; transactions = data.transactions;
-    toast(`${part.pn} dipindah ke ${destLoc} (${destStatus})`);
+    toast(`Update ${part.pn} tersimpan: ${destLoc.toUpperCase()} (${destStatus})`);
     document.getElementById('tf_pn').value=''; document.getElementById('tf_loc').value=''; document.getElementById('tf_note').value='';
     siapkanWoTransfer(null);
     document.getElementById('tf_found').innerHTML=''; tfSelectedPartId=null;
     currentSheet = part.unit; render();
   }catch(e){ toast('Gagal: ' + (e.message||e)); }
-  btn.textContent='Simpan Transfer';
+  btn.textContent='Simpan Update';
   updateTransferButtonState();
 }
 
@@ -1190,7 +1193,7 @@ function paDetailHtml(p){
     ${p.remarks ? `<div class="pa-note"><span>Catatan</span>${esc(p.remarks)}</div>` : ''}
     <div class="pa-actions">
       <button type="button" class="pa-act take" data-pa="go-ambil" ${empty?'disabled':''}><span class="ic">${PA_ICON.take}</span><span><b>Ambil</b><small>Keluarkan untuk dipakai</small></span></button>
-      <button type="button" class="pa-act move" data-pa="go-transfer" ${empty?'disabled':''}><span class="ic">${PA_ICON.move}</span><span><b>Transfer</b><small>Pindah lokasi / status</small></span></button>
+      <button type="button" class="pa-act move" data-pa="go-transfer" ${empty?'disabled':''}><span class="ic">${PA_ICON.move}</span><span><b>Update</b><small>Ubah lokasi / status</small></span></button>
     </div>
     ${empty ? `<div class="pa-empty">Stok part ini habis. <button type="button" data-pa="to-input">Tambah stok lewat Input</button></div>` : ''}`;
 }
@@ -1211,7 +1214,7 @@ function paTransferHtml(p){
   const st = (p.status||'RFU').toUpperCase();
   return paContextHtml(p) + `
     <div class="field"><label for="pa_loc">Lokasi tujuan</label>
-      <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau">
+      <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" value="${esc(here)}" placeholder="cth: Laydown, Logistik, Lemari Hijau">
       ${chips.length ? `<div class="pa-chips">${chips.map(l=>`<button type="button" class="pa-chip" data-pa="loc" data-loc="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
     </div>
     <div class="field"><label for="pa_wo">No. WO</label>
@@ -1225,7 +1228,7 @@ function paTransferHtml(p){
     <div class="field"><label for="pa_note">Keterangan</label><input id="pa_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan" autocomplete="off"></div>
     <div class="field"><label for="pa_nama">Nama</label><input id="pa_nama" class="mono nama-login" value="${esc(namaLogin())}" readonly tabindex="-1"></div>
     <div class="pa-err" id="pa_err" role="alert"></div>
-    <button type="button" class="btn btn-amber pa-submit" id="pa_submit" data-pa="submit-transfer" disabled>Pindahkan</button>`;
+    <button type="button" class="btn btn-amber pa-submit" id="pa_submit" data-pa="submit-transfer" disabled>${LABEL_SIMPAN_UPDATE}</button>`;
 }
 function paRender(){
   const p = paPart();
@@ -1261,11 +1264,10 @@ function paUpdate(){
       const same = loc && loc === (p.loc||'').trim().toUpperCase() && st === (p.status||'').toUpperCase() && woTetap;
       document.querySelectorAll('[data-pa="loc"]').forEach(c=>c.classList.toggle('on', c.dataset.loc === loc));
       document.querySelectorAll('.pa-seg label').forEach(l=>l.classList.toggle('on', l.querySelector('input').checked));
-      document.getElementById('pa_err').textContent =
-        !woOk && wo.length >= PANJANG_WO ? PESAN_WO_SALAH :
-        same ? 'Lokasi, status, dan WO tujuan sama dengan asal. Ganti salah satunya.' : '';
+      // Belum ada yang diubah -> tombol mati saja, tanpa pesan
+      document.getElementById('pa_err').textContent = !woOk && wo.length >= PANJANG_WO ? PESAN_WO_SALAH : '';
       btn.disabled = paState.busy || !loc || same || !woOk || !val('pa_nama');
-      btn.textContent = paState.busy ? 'Menyimpan...' : ('Pindahkan' + (loc ? ` ke ${loc}` : ''));
+      btn.textContent = paState.busy ? 'Menyimpan...' : LABEL_SIMPAN_UPDATE;
     }
   }
 }
@@ -1312,7 +1314,7 @@ async function paSubmit(kind){
       const loc = val('pa_loc');
       const st = document.querySelector('input[name="pa_status"]:checked')?.value || 'RFU';
       data = await runScript('transferStok', p.id, QTY_PER_BARIS, loc, st, val('pa_note'), val('pa_nama'), val('pa_wo'));
-      msg = `${p.pn} dipindah ke ${loc.toUpperCase()} (${st})`;
+      msg = `Update ${p.pn} tersimpan: ${loc.toUpperCase()} (${st})`;
     }
     parts = data.parts;
     paState.busy = false;
