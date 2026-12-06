@@ -85,11 +85,9 @@ const SUPABASE_PUBLISHABLE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 // akan bentrok dan bikin SELURUH javascript di halaman berhenti jalan.
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-// 2 website sama-sama connect ke database ini (stock-spareparts.vercel.app
-// untuk operasional harian, cetok-online.vercel.app untuk demo/presentasi).
-// Dibedakan cuma dari domainnya sendiri -- bukan toggle manual di database
-// lagi -- supaya tidak ada lagi risiko lupa "kembalikan" setelah presentasi.
-const SHOW_HIDDEN = window.location.hostname.includes('stock-spareparts');
+// Tampilkan semua data stok dan riwayat, dari semua lokasi (sama seperti
+// stock-spareparts.vercel.app). false = hanya 7 lokasi rotable (sql/07, sql/11).
+const SHOW_HIDDEN = true;
 
 // --- Status admin ---
 // Diisi oleh auth.js setelah karyawan login (kolom admin = 'ya' di tabel
@@ -299,8 +297,8 @@ async function loadData(){
 }
 
 // Ambil satu halaman riwayat lewat RPC get_riwayat_page (bukan query
-// langsung ke tabel lagi) -- supaya filter "disembunyikan" (dan SHOW_HIDDEN
-// per-domain di atas) ikut berlaku di sini juga, bukan cuma di getAllData.
+// langsung ke tabel lagi) -- supaya pilihan SHOW_HIDDEN di atas ikut
+// berlaku di sini juga, bukan cuma di getAllData.
 async function loadRiwayatPage(page){
   const typeF = document.getElementById('filterType').value;
   const unitF = document.getElementById('filterUnit').value;
