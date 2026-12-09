@@ -87,7 +87,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 // Tampilkan semua data stok dan riwayat, dari semua lokasi (sama seperti
 // stock-spareparts.vercel.app). false = hanya 7 lokasi rotable (sql/07, sql/11).
-const SHOW_HIDDEN = true;
+const SHOW_HIDDEN = false;
 
 // --- Status admin ---
 // Diisi oleh auth.js setelah karyawan login (kolom admin = 'ya' di tabel
