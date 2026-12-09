@@ -202,13 +202,25 @@ async function ebJalankan(kerja){
   }
 }
 
+// Kolom yang disimpan lewat update_part (unit, PN, nama, lokasi, qty, status, keterangan)
+function ebDataUtamaBerubah(p, d){
+  const awal = ebDraftDari(p);
+  return ['unit', 'pn', 'desc', 'loc', 'qty', 'status', 'remarks']
+    .some(k => String(d[k]).trim() !== String(awal[k]).trim());
+}
+
 function ebSimpan(){
   const p = ebPart(), d = ebState.draft;
   const salah = ebCekDraft(d);
   if(salah){ toast(salah, 'error'); return; }
   ebJalankan(async ()=>{
-    let data = await runScript('updatePart', p.id, d.unit, d.pn.trim(), d.desc.trim(),
-      d.loc.trim(), Number(d.qty), d.status, d.remarks.trim());
+    let data = null;
+    // Data utama disimpan hanya kalau memang berubah. Edit aging / WO saja
+    // tidak memanggil update_part sama sekali.
+    if(ebDataUtamaBerubah(p, d)){
+      data = await runScript('updatePart', p.id, d.unit, d.pn.trim(), d.desc.trim(),
+        d.loc.trim(), Number(d.qty), d.status, d.remarks.trim());
+    }
     // WO disimpan lewat RPC terpisah (ubah_wo_part), hanya kalau berubah
     const wo = d.wo.trim();
     if(wo !== (p.wo || '')) data = await runScript('ubahWoPart', p.id, wo);
@@ -216,6 +228,7 @@ function ebSimpan(){
     // saat status berganti (trigger di sql/04-aging.sql)
     const agingAwal = p.aging_sejak ? ebTanggalIso(p.aging_sejak) : '';
     if(d.aging !== agingAwal) data = await runScript('ubahAgingPart', p.id, d.aging);
+    if(!data) data = await runScript('getAllData');   // tidak ada yang berubah
     return { data, pesan: 'Perubahan data stok tersimpan' };
   });
 }
