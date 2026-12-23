@@ -190,6 +190,8 @@
   #tab-stok td.qty{font-family:'Inter',sans-serif;font-weight:500;}
   /* Keterangan mendapat sisa lebar tabel; nama part cukup dua baris */
   #tab-stok th.ket-col{width:24%;}
+  #tab-stok td.ket-col{font-size:12.5px;color:var(--text-muted);}   /* "-" kalau kosong */
+  #tab-stok td.ket-col.has-remarks{color:var(--text);}
   #tab-stok td.part-col{min-width:140px;}
   #tab-stok .status-badge{font-size:13px;}
   #tab-stok .pagination{padding:12px 14px;border-top:1px solid var(--border);}
