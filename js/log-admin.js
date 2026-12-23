@@ -25,8 +25,8 @@ const AKSI_LOG = {
 
 // Nama kolom di database -> label yang tampil di kartu
 const LABEL_KOLOM_LOG = {
-  unit: 'Unit', pn: 'Parts Number', desc: 'Deskripsi', loc: 'Lokasi',
-  qty: 'Qty', status: 'Status', remarks: 'Remarks', wo: 'WO',
+  unit: 'Unit', pn: 'Parts Number', desc: 'Part Name', loc: 'Lokasi',
+  qty: 'Qty', status: 'Status', remarks: 'Keterangan', wo: 'WO',
   aging: 'Aging sejak', note: 'Keterangan', nama: 'Nama',
 };
 

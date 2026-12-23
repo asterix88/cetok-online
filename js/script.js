@@ -41,7 +41,7 @@ updateThemeIcon();
 // Judul halaman di desktop (tata-letak.css menyembunyikannya di HP)
 // Tombol simpan di panel Update (panel detail part)
 const LABEL_SIMPAN_UPDATE = 'Update komponen?';
-const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Update', input:'Input', riwayat:'Riwayat', log:'Log Admin' };
+const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Update', input:'Input', riwayat:'Riwayat', log:'Log' };
 
 function switchTab(tabName){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
@@ -380,7 +380,7 @@ function getUniqueLocations(){
   // Key pakai versi lowercase (buat pembanding), tapi yang ditampilkan
   // tetap pakai penulisan asli yang pertama kali ketemu di data.
   // Dipakai bareng oleh filter lokasi di tab Stok DAN saran datalist
-  // di kolom "Lokasi Penyimpanan" pada form Input Barang.
+  // di kolom "Lokasi" pada form Input Barang.
   const map = new Map();
   parts.forEach(p=>{
     const raw = (p.loc || '').trim();
@@ -402,7 +402,7 @@ function populateLocationFilter(){
   // Pertahankan pilihan lokasi sebelumnya kalau masih ada di data terbaru
   if(locations.some(loc=>loc.toLowerCase()===prevValue)) sel.value = prevValue;
 
-  // Isi ulang saran datalist buat kolom "Lokasi Penyimpanan" di form Input Barang
+  // Isi ulang saran datalist buat kolom "Lokasi" di form Input Barang
   document.getElementById('loc_datalist').innerHTML =
     locations.map(loc=>`<option value="${esc(loc)}">`).join('');
 }
@@ -639,7 +639,7 @@ function exportStokExcel(){
     'No': i+1,
     'Parts Number': p.pn,
     'PN SAP': p.pn_sap || '-',
-    'Parts Description': p.desc,
+    'Part Name': p.desc,
     'Unit': p.unit,
     'Status': p.status || '-',
     [LABEL_WO_STOK]: p.wo || '-',
@@ -747,10 +747,10 @@ async function inputBarang(){
   const remarks = document.getElementById('in_remarks').value.trim();
   const nama = document.getElementById('in_nama').value.trim();
   const wo = bacaWo('in_wo');
-  if(!pn || !desc){ toast('Parts Number dan Description wajib diisi'); return; }
+  if(!pn || !desc){ toast('Parts Number dan Part Name wajib diisi'); return; }
   if(!woBenar(wo)){ toast(PESAN_WO_SALAH); return; }
-  if(!qty || qty<=0){ toast('Quantity harus lebih dari 0'); return; }
-  if(!nama){ toast('Nama penginput wajib diisi'); return; }
+  if(!qty || qty<=0){ toast('Qty harus lebih dari 0'); return; }
+  if(!nama){ toast('Nama wajib diisi'); return; }
 
   const btn = document.getElementById('btnInput'); btn.disabled = true; btn.textContent='Menyimpan...';
   try{
@@ -760,7 +760,7 @@ async function inputBarang(){
     document.getElementById('in_pn').value=''; document.getElementById('in_desc').value=''; document.getElementById('in_loc').value=''; document.getElementById('in_qty').value=''; document.getElementById('in_status').value='RFU'; document.getElementById('in_remarks').value=''; document.getElementById('in_wo').value='';
     currentSheet = unit; render();
   }catch(e){ toast('Gagal: ' + (e.message||e)); }
-  btn.textContent='Simpan Input Barang';
+  btn.textContent='Simpan Input';
   updateInputButtonState();
 }
 
@@ -808,7 +808,7 @@ document.getElementById('ax_pn').addEventListener('input', function(e){
   const matchesEl = document.getElementById('ax_matches');
   if(!q){ matchesEl.innerHTML=''; return; }
   const matches = parts.filter(p=>partMatchesQuery(p,q));
-  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / nama part tidak ditemukan.</div>`; return; }
+  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / part name tidak ditemukan.</div>`; return; }
   if(matches.length===1 && matches[0].pn.toLowerCase()===q){ selectAmbilPart(matches[0].id); matchesEl.innerHTML=''; return; }
   matchesEl.innerHTML = `<div class="suggest-scroll">` + matches.map(p=>`
     <button type="button" class="btn btn-outline" style="display:block;width:100%;text-align:left;margin-bottom:6px;font-size:12.5px;" onclick="selectAmbilPart('${p.id}')">
@@ -838,8 +838,8 @@ async function ambilBarang(){
   if(!part){ toast('Data part tidak ditemukan'); return; }
   const note = document.getElementById('ax_note').value.trim();
   const nama = document.getElementById('ax_nama').value.trim();
-  if(!note){ toast('Keterangan keperluan wajib diisi'); return; }
-  if(!nama){ toast('Nama pengambil wajib diisi'); return; }
+  if(!note){ toast('Keterangan wajib diisi'); return; }
+  if(!nama){ toast('Nama wajib diisi'); return; }
   const woAmbil = bacaWo('ax_wo_ambil');   // WO pengambilan, boleh kosong
   if(!woBenar(woAmbil)){ toast(PESAN_WO_SALAH); return; }
 
@@ -852,7 +852,7 @@ async function ambilBarang(){
     document.getElementById('ax_found').innerHTML=''; ambilSelectedPartId=null;
     currentSheet = part.unit; render();
   }catch(e){ toast('Gagal: ' + (e.message||e)); }
-  btn.textContent='Simpan Ambil Barang';
+  btn.textContent='Simpan Ambil';
   updateAmbilButtonState();
 }
 
@@ -867,7 +867,7 @@ document.getElementById('tf_pn').addEventListener('input', function(e){
   const matchesEl = document.getElementById('tf_matches');
   if(!q){ matchesEl.innerHTML=''; return; }
   const matches = parts.filter(p=>partMatchesQuery(p,q));
-  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / nama part tidak ditemukan.</div>`; return; }
+  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / part name tidak ditemukan.</div>`; return; }
   if(matches.length===1 && matches[0].pn.toLowerCase()===q){ selectTransferPart(matches[0].id); matchesEl.innerHTML=''; return; }
   matchesEl.innerHTML = `<div class="suggest-scroll">` + matches.map(p=>`
     <button type="button" class="btn btn-outline" style="display:block;width:100%;text-align:left;margin-bottom:6px;font-size:12.5px;" onclick="selectTransferPart('${p.id}')">
@@ -899,7 +899,7 @@ async function transferBarang(){
   const nama = document.getElementById('tf_nama').value.trim();
   const wo = bacaWo('tf_wo');
   if(!woBenar(wo)){ toast(PESAN_WO_SALAH); return; }
-  if(!destLoc){ toast('Lokasi tujuan wajib diisi'); return; }
+  if(!destLoc){ toast('Lokasi wajib diisi'); return; }
   if(!nama){ toast('Nama wajib diisi'); return; }
   const woTetap = !wo || wo === (part.wo || '');
   if(destLoc.toLowerCase() === (part.loc||'').trim().toLowerCase() && destStatus === (part.status||'').toUpperCase() && woTetap){
@@ -1019,7 +1019,7 @@ async function saveEditRiwayat(){
   const note = document.getElementById('er_note').value.trim();
   const nama = document.getElementById('er_nama').value.trim();
   const errEl = document.getElementById('editRiwayatError');
-  if(!pn || !desc){ errEl.textContent = 'Parts Number dan Description wajib diisi.'; return; }
+  if(!pn || !desc){ errEl.textContent = 'Parts Number dan Part Name wajib diisi.'; return; }
   const btn = document.getElementById('btnSaveEditRiwayat');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
   try{
@@ -1188,7 +1188,7 @@ function paDetailHtml(p){
         <div><dt>Aging</dt><dd>${agingPanelHtml(p)}</dd></div>
       </dl>
     </div>
-    ${p.remarks ? `<div class="pa-note"><span>Catatan</span>${esc(p.remarks)}</div>` : ''}
+    ${p.remarks ? `<div class="pa-note"><span>Keterangan</span>${esc(p.remarks)}</div>` : ''}
     <div class="pa-actions">
       <button type="button" class="pa-act take" data-pa="go-ambil" ${empty?'disabled':''}><span class="ic">${PA_ICON.take}</span><span><b>Ambil</b><small>Keluarkan untuk dipakai</small></span></button>
       <button type="button" class="pa-act move" data-pa="go-transfer" ${empty?'disabled':''}><span class="ic">${PA_ICON.move}</span><span><b>Update</b><small>Ubah lokasi / status</small></span></button>
@@ -1197,9 +1197,9 @@ function paDetailHtml(p){
 }
 function paAmbilHtml(p){
   return paContextHtml(p) + `
-    <div class="field"><label for="pa_note">Keperluan</label><input id="pa_note" class="mono" placeholder="cth: Perbaikan unit E5138" autocomplete="off"></div>
+    <div class="field"><label for="pa_note">Keterangan</label><input id="pa_note" class="mono" placeholder="cth: Perbaikan unit E5138" autocomplete="off"></div>
     <div class="field"><label for="pa_wo_ambil">WO pengambilan</label><input id="pa_wo_ambil" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: ${CONTOH_WO}"></div>
-    <div class="field"><label for="pa_nama">Nama pengambil</label><input id="pa_nama" class="mono nama-login" value="${esc(namaLogin())}" readonly tabindex="-1"></div>
+    <div class="field"><label for="pa_nama">Nama</label><input id="pa_nama" class="mono nama-login" value="${esc(namaLogin())}" readonly tabindex="-1"></div>
     <div class="pa-err" id="pa_err" role="alert"></div>
     <button type="button" class="btn btn-amber pa-submit" id="pa_submit" data-pa="submit-ambil" disabled>Ambil</button>`;
 }
@@ -1211,13 +1211,13 @@ function paTransferHtml(p){
   const chips = [...count.entries()].filter(([l])=>l!==here).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l])=>l);
   const st = (p.status||'RFU').toUpperCase();
   return paContextHtml(p) + `
-    <div class="field"><label for="pa_loc">Lokasi tujuan</label>
+    <div class="field"><label for="pa_loc">Lokasi</label>
       <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" value="${esc(here)}" placeholder="cth: Laydown, Logistik, Lemari Hijau">
       ${chips.length ? `<div class="pa-chips">${chips.map(l=>`<button type="button" class="pa-chip" data-pa="loc" data-loc="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="field"><label for="pa_wo">No. WO</label>
+    <div class="field"><label for="pa_wo">WO</label>
       <input id="pa_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="${esc(p.wo || 'cth: ' + CONTOH_WO)}"></div>
-    <div class="field"><label>Status di tujuan</label>
+    <div class="field"><label>Status</label>
       <div class="pa-seg" role="radiogroup">
         <label class="rfu ${st==='RFU'?'on':''}"><input type="radio" name="pa_status" value="RFU" ${st==='RFU'?'checked':''}>RFU</label>
         <label class="not ${st==='NOT RFU'?'on':''}"><input type="radio" name="pa_status" value="NOT RFU" ${st==='NOT RFU'?'checked':''}>NOT RFU</label>

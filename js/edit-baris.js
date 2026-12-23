@@ -168,7 +168,7 @@ function ebTanyaHapus(ya){
 
 // Cek isian sebelum disimpan. Mengembalikan pesan salah, atau '' kalau aman.
 function ebCekDraft(d){
-  if(!d.pn.trim() || !d.desc.trim()) return 'Parts number dan description wajib diisi.';
+  if(!d.pn.trim() || !d.desc.trim()) return 'Parts Number dan Part Name wajib diisi.';
   const qty = Number(d.qty);
   if(d.qty === '' || !Number.isInteger(qty) || qty < 0) return 'Qty harus angka bulat 0 atau lebih.';
   if(!woBenar(d.wo.trim())) return PESAN_WO_SALAH;

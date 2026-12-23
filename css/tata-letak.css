@@ -18,6 +18,7 @@
 
 :root{
   --lebar-menu-samping: 244px;
+  --tinggi-merek: 92px;           /* logo + nama aplikasi di atas menu samping */
   --lebar-konten-maks: 1600px;
   --lebar-form-maks: 1100px;
   --lebar-panel-form: 340px;
@@ -54,9 +55,9 @@
     grid-template-columns:var(--lebar-menu-samping) minmax(0,1fr);
     grid-template-rows:auto auto 1fr;
     grid-template-areas:
-      "merek  atas"
-      "menu   ringkasan"
-      "menu   isi";
+      "samping atas"
+      "samping ringkasan"
+      "samping isi";
     align-items:start;
   }
   /* Latar menu samping (setinggi layar) */
@@ -66,12 +67,12 @@
   header.top,.top-row{display:contents;}
 
   /* Logo + nama aplikasi di atas menu samping */
-  .top-row > div:first-child{grid-area:merek;position:relative;z-index:1;margin:20px 14px 0;padding:4px 8px 14px;border-bottom:1px solid var(--border);}
+  .top-row > div:first-child{grid-area:samping;position:relative;z-index:1;height:var(--tinggi-merek);margin:20px 14px 0;padding:4px 8px 14px;border-bottom:1px solid var(--border);}
   header.top h1{font-size:15px;}
   header.top .sub{display:block;margin-top:4px;}
 
   /* Menu samping */
-  nav.tabs{grid-area:menu;position:sticky;top:0;z-index:1;flex-direction:column;gap:2px;padding:12px 14px;border:none;overflow:visible;}
+  nav.tabs{grid-area:samping;margin-top:calc(var(--tinggi-merek) + 20px);position:sticky;top:0;z-index:1;flex-direction:column;gap:2px;padding:12px 14px;border:none;overflow:visible;}
   nav.tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:11px;padding:9px 10px;font-size:13.5px;font-weight:500;border:none;border-radius:var(--radius);}
   nav.tabs button:hover{background:var(--surface);color:var(--text);}
   nav.tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border);}
