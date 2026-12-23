@@ -18,7 +18,7 @@
 
 :root{
   --lebar-menu-samping: 244px;
-  --lebar-konten-maks: 1240px;
+  --lebar-konten-maks: 1600px;
   --lebar-form-maks: 1100px;
   --lebar-panel-form: 340px;
   --lebar-riwayat-maks: 960px;
@@ -188,12 +188,18 @@
   #tab-stok td.unit-col,#tab-stok td.wo-col{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;}
   #tab-stok td.loc,#tab-stok td.loc .hl-loc{font-weight:400;}
   #tab-stok td.qty{font-family:'Inter',sans-serif;font-weight:500;}
-  #tab-stok th.ket-col,#tab-stok td.ket-col{max-width:200px;}
+  /* Keterangan mendapat sisa lebar tabel; nama part cukup dua baris */
+  #tab-stok th.ket-col{width:24%;}
+  #tab-stok td.part-col{min-width:140px;}
+  #tab-stok .status-badge{font-size:13px;}
   #tab-stok .pagination{padding:12px 14px;border-top:1px solid var(--border);}
 }
-/* Laptop 1280-an: jarak antar kolom dirapatkan supaya 10 kolom muat tanpa geser */
-@media (min-width:900px) and (max-width:1365px){
+/* Laptop: jarak antar kolom dirapatkan supaya Keterangan tetap lega */
+@media (min-width:900px) and (max-width:1599px){
   #tab-stok th,#tab-stok td{padding-left:10px;padding-right:10px;}
+}
+@media (min-width:900px) and (max-width:1365px){
+  #tab-stok th,#tab-stok td{padding-left:7px;padding-right:7px;}
 }
 
 
@@ -359,8 +365,8 @@
 /* =====================================================================
    PN / PN SAP (pn-sap.js): dua baris berlabel, di tabel dan kartu HP
    ===================================================================== */
-.pn-baris{display:flex;gap:8px;}
+.pn-baris{display:flex;gap:6px;}
 .pn-baris + .pn-baris{margin-top:3px;}
-.pn-label{flex:none;width:52px;color:var(--text-muted);}
+.pn-label{flex:none;width:46px;color:var(--text-muted);}
 .pn-kosong{color:var(--text-muted);}
 .sk-pn .mono{color:var(--text);}
