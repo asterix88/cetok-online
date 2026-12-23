@@ -15,7 +15,6 @@ window.onerror = function(msg, url, line, col){ showFatalError('JS Error: ' + ms
 function currentTheme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
 const ICON_MOON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 const ICON_SUN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 const ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
 const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/></svg>';
@@ -245,24 +244,6 @@ async function runScript(fnName, ...args){
   throw new Error('Aksi tidak dikenal: ' + fnName);
 }
 
-// Toast biasa dianimasikan pop-in/pop-out. Kalau pesannya mengandung kata
-// "berhasil/tersimpan/dipindah" (pola yang sudah dipakai di semua transaksi
-// sukses di file ini), otomatis dianggap sukses -> border hijau + centang +
-// getar HP sebentar (kalau browser/perangkatnya dukung getar).
-function toast(msg, type){
-  if(!type){ type = /berhasil|tersimpan|dipindah/i.test(msg) ? 'success' : 'info'; }
-  const el = document.createElement('div');
-  el.className = 'toast toast-' + type;
-  el.innerHTML = (type === 'success' ? `<span class="toast-check">${ICON_CHECK}</span>` : '') + esc(msg);
-  document.getElementById('toastRoot').appendChild(el);
-  if(type === 'success' && navigator.vibrate){
-    try{ navigator.vibrate(60); }catch(e){}
-  }
-  setTimeout(()=>{
-    el.classList.add('toast-out');
-    setTimeout(()=>el.remove(), 180);
-  }, 2800);
-}
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // Badge kecil buat status RFU/NOT RFU. Status boleh KOSONG (null) --
 // misalnya otomatis dikosongkan saat qty habis -- ditampilkan beda,
@@ -633,7 +614,7 @@ function exportStokExcel(){
   const rows = getFilteredStokRows()
     .slice()
     .sort((a,b) => a.unit.localeCompare(b.unit, 'id', {numeric:true}) || a.pn.localeCompare(b.pn, 'id', {numeric:true}));
-  if(rows.length===0){ toast('Tidak ada data untuk diexport'); return; }
+  if(rows.length===0){ notif('Tidak ada data untuk diexport'); return; }
 
   const dataForSheet = rows.map((p,i)=>({
     'No': i+1,
@@ -747,19 +728,20 @@ async function inputBarang(){
   const remarks = document.getElementById('in_remarks').value.trim();
   const nama = document.getElementById('in_nama').value.trim();
   const wo = bacaWo('in_wo');
-  if(!pn || !desc){ toast('Parts Number dan Part Name wajib diisi'); return; }
-  if(!woBenar(wo)){ toast(PESAN_WO_SALAH); return; }
-  if(!qty || qty<=0){ toast('Qty harus lebih dari 0'); return; }
-  if(!nama){ toast('Nama wajib diisi'); return; }
+  if(!pn || !desc){ notif('Parts Number dan Part Name wajib diisi'); return; }
+  if(!woBenar(wo)){ notif(PESAN_WO_SALAH); return; }
+  if(!qty || qty<=0){ notif('Qty harus lebih dari 0'); return; }
+  if(!nama){ notif('Nama wajib diisi'); return; }
+
 
   const btn = document.getElementById('btnInput'); btn.disabled = true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('inputBarang', unit, pn, desc, loc, qty, nama, status, remarks, wo);
     parts = data.parts; transactions = data.transactions;
-    toast(`Input tersimpan untuk ${pn} di ${unit} (${status})`);
+    notifPart('Input tersimpan', { desc, pn, loc }, status);
     document.getElementById('in_pn').value=''; document.getElementById('in_desc').value=''; document.getElementById('in_loc').value=''; document.getElementById('in_qty').value=''; document.getElementById('in_status').value='RFU'; document.getElementById('in_remarks').value=''; document.getElementById('in_wo').value='';
-    currentSheet = unit; render();
-  }catch(e){ toast('Gagal: ' + (e.message||e)); }
+    render();
+  }catch(e){ notifGagal('Gagal menyimpan', e.message || String(e)); }
   btn.textContent='Simpan Input';
   updateInputButtonState();
 }
@@ -810,16 +792,8 @@ document.getElementById('ax_pn').addEventListener('input', function(e){
   const matches = parts.filter(p=>partMatchesQuery(p,q));
   if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / part name tidak ditemukan.</div>`; return; }
   if(matches.length===1 && matches[0].pn.toLowerCase()===q){ selectAmbilPart(matches[0].id); matchesEl.innerHTML=''; return; }
-  matchesEl.innerHTML = `<div class="suggest-scroll">` + matches.map(p=>`
-    <button type="button" class="btn btn-outline" style="display:block;width:100%;text-align:left;margin-bottom:6px;font-size:12.5px;" onclick="selectAmbilPart('${p.id}')">
-      <span class="mono">${esc(p.pn)}</span> — ${esc(p.desc)} <span style="color:var(--amber);">(${ringkasBarisPart(p)})</span> ${statusBadge(p.status)}
-    </button>`).join('') + `</div>`;
+  matchesEl.innerHTML = daftarPilihPartHtml(matches, 'selectAmbilPart');
 });
-// Pembeda baris kembar di daftar saran: unit, lokasi, WO, aging
-function ringkasBarisPart(p){
-  const wo = p.wo ? `, WO ${esc(p.wo)}` : '';
-  return `${esc(p.unit)}, ${esc(p.loc||'-')}${wo}, ${hariAging(p) ?? '-'} hari`;
-}
 function selectAmbilPart(id){
   ambilSelectedPartId = id;
   const p = parts.find(x=>x.id===id);
@@ -833,25 +807,25 @@ function selectAmbilPart(id){
   updateAmbilButtonState();
 }
 async function ambilBarang(){
-  if(!ambilSelectedPartId){ toast('Pilih parts number yang valid dari daftar stok'); return; }
+  if(!ambilSelectedPartId){ notif('Pilih parts number yang valid dari daftar stok'); return; }
   const part = parts.find(p=>p.id===ambilSelectedPartId);
-  if(!part){ toast('Data part tidak ditemukan'); return; }
+  if(!part){ notif('Data part tidak ditemukan'); return; }
   const note = document.getElementById('ax_note').value.trim();
   const nama = document.getElementById('ax_nama').value.trim();
-  if(!note){ toast('Keterangan wajib diisi'); return; }
-  if(!nama){ toast('Nama wajib diisi'); return; }
+  if(!note){ notif('Keterangan wajib diisi'); return; }
+  if(!nama){ notif('Nama wajib diisi'); return; }
   const woAmbil = bacaWo('ax_wo_ambil');   // WO pengambilan, boleh kosong
-  if(!woBenar(woAmbil)){ toast(PESAN_WO_SALAH); return; }
+  if(!woBenar(woAmbil)){ notif(PESAN_WO_SALAH); return; }
 
   const btn = document.getElementById('btnAmbil'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('ambilBarang', part.id, QTY_PER_BARIS, note, nama, woAmbil);
     parts = data.parts; transactions = data.transactions;
-    toast(`Ambil barang tersimpan untuk ${part.pn}, status jadi NOT RFU`);
+    notifPart('Ambil tersimpan', part, 'NOT RFU');
     document.getElementById('ax_pn').value=''; document.getElementById('ax_note').value=''; document.getElementById('ax_wo').value=''; document.getElementById('ax_wo_ambil').value='';
     document.getElementById('ax_found').innerHTML=''; ambilSelectedPartId=null;
-    currentSheet = part.unit; render();
-  }catch(e){ toast('Gagal: ' + (e.message||e)); }
+    render();
+  }catch(e){ notifGagal('Gagal menyimpan', e.message || String(e)); }
   btn.textContent='Simpan Ambil';
   updateAmbilButtonState();
 }
@@ -869,10 +843,7 @@ document.getElementById('tf_pn').addEventListener('input', function(e){
   const matches = parts.filter(p=>partMatchesQuery(p,q));
   if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / part name tidak ditemukan.</div>`; return; }
   if(matches.length===1 && matches[0].pn.toLowerCase()===q){ selectTransferPart(matches[0].id); matchesEl.innerHTML=''; return; }
-  matchesEl.innerHTML = `<div class="suggest-scroll">` + matches.map(p=>`
-    <button type="button" class="btn btn-outline" style="display:block;width:100%;text-align:left;margin-bottom:6px;font-size:12.5px;" onclick="selectTransferPart('${p.id}')">
-      <span class="mono">${esc(p.pn)}</span> — ${esc(p.desc)} <span style="color:var(--amber);">(${ringkasBarisPart(p)})</span> ${statusBadge(p.status)}
-    </button>`).join('') + `</div>`;
+  matchesEl.innerHTML = daftarPilihPartHtml(matches, 'selectTransferPart');
 });
 function selectTransferPart(id){
   tfSelectedPartId = id;
@@ -890,32 +861,32 @@ function selectTransferPart(id){
   perbaruiFormDesktop();
 }
 async function transferBarang(){
-  if(!tfSelectedPartId){ toast('Pilih parts number yang valid dari daftar stok'); return; }
+  if(!tfSelectedPartId){ notif('Pilih parts number yang valid dari daftar stok'); return; }
   const part = parts.find(p=>p.id===tfSelectedPartId);
-  if(!part){ toast('Data part tidak ditemukan'); return; }
+  if(!part){ notif('Data part tidak ditemukan'); return; }
   const destLoc = document.getElementById('tf_loc').value.trim();
   const destStatus = document.getElementById('tf_status').value;
   const note = document.getElementById('tf_note').value.trim();
   const nama = document.getElementById('tf_nama').value.trim();
   const wo = bacaWo('tf_wo');
-  if(!woBenar(wo)){ toast(PESAN_WO_SALAH); return; }
-  if(!destLoc){ toast('Lokasi wajib diisi'); return; }
-  if(!nama){ toast('Nama wajib diisi'); return; }
+  if(!woBenar(wo)){ notif(PESAN_WO_SALAH); return; }
+  if(!destLoc){ notif('Lokasi wajib diisi'); return; }
+  if(!nama){ notif('Nama wajib diisi'); return; }
   const woTetap = !wo || wo === (part.wo || '');
   if(destLoc.toLowerCase() === (part.loc||'').trim().toLowerCase() && destStatus === (part.status||'').toUpperCase() && woTetap){
-    toast('Tidak ada perubahan: lokasi, status, dan WO masih sama'); return;
+    notif('Tidak ada perubahan: lokasi, status, dan WO masih sama'); return;
   }
 
   const btn = document.getElementById('btnTransfer'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('transferStok', part.id, QTY_PER_BARIS, destLoc, destStatus, note, nama, wo);
     parts = data.parts; transactions = data.transactions;
-    toast(`Update ${part.pn} tersimpan: ${destLoc.toUpperCase()} (${destStatus})`);
+    notifPart('Update tersimpan', { ...part, loc: destLoc }, destStatus);
     document.getElementById('tf_pn').value=''; document.getElementById('tf_loc').value=''; document.getElementById('tf_note').value='';
     siapkanWoTransfer(null);
     document.getElementById('tf_found').innerHTML=''; tfSelectedPartId=null;
-    currentSheet = part.unit; render();
-  }catch(e){ toast('Gagal: ' + (e.message||e)); }
+    render();
+  }catch(e){ notifGagal('Gagal menyimpan', e.message || String(e)); }
   btn.textContent='Simpan Update';
   updateTransferButtonState();
 }
@@ -1025,7 +996,7 @@ async function saveEditRiwayat(){
   try{
     await runScript('updateRiwayat', id, unit, pn, desc, note, nama);
     closeModal('editRiwayatModal');
-    toast('Riwayat berhasil diperbarui');
+    notifBerhasil('Riwayat tersimpan');
     loadRiwayatPage(riwayatPage);
   }catch(e){
     errEl.textContent = e.message || 'Gagal menyimpan.';
@@ -1304,20 +1275,20 @@ async function paSubmit(kind){
   paState.busy = true; btn.disabled = true; btn.textContent = 'Menyimpan...';
   errEl.textContent = '';
   try{
-    let data, msg;
+    let data, judul, partBaru, status;
     if(kind === 'ambil'){
       data = await runScript('ambilBarang', p.id, QTY_PER_BARIS, val('pa_note'), val('pa_nama'), val('pa_wo_ambil'));
-      msg = `Ambil ${p.pn} tersimpan, status jadi NOT RFU`;
+      judul = 'Ambil tersimpan'; partBaru = p; status = 'NOT RFU';
     } else if(kind === 'transfer'){
       const loc = val('pa_loc');
       const st = document.querySelector('input[name="pa_status"]:checked')?.value || 'RFU';
       data = await runScript('transferStok', p.id, QTY_PER_BARIS, loc, st, val('pa_note'), val('pa_nama'), val('pa_wo'));
-      msg = `Update ${p.pn} tersimpan: ${loc.toUpperCase()} (${st})`;
+      judul = 'Update tersimpan'; partBaru = { ...p, loc }; status = st;
     }
     parts = data.parts;
     paState.busy = false;
     closePartSheet();
-    toast(msg);
+    notifPart(judul, partBaru, status);
     populateLocationFilter();
     render();
   }catch(e){
@@ -1386,7 +1357,7 @@ async function paSubmit(kind){
 function paOnDataChanged(){
   if(!paState.open || paState.busy) return;
   const p = paPart();
-  if(!p){ closePartSheet(); toast('Baris ini baru saja dihapus dari perangkat lain'); return; }
+  if(!p){ closePartSheet(); notif('Baris ini baru saja dihapus dari perangkat lain'); return; }
   if(paState.view === 'detail'){ paRender(); return; }
   // Form Ambil / Transfer sedang diisi: isian user tidak dihapus
   if(paState.view === 'ambil' || paState.view === 'transfer') paUpdate();

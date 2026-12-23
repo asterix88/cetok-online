@@ -299,7 +299,7 @@
   /* Teks bebas pakai Inter (tetap kapital); parts number & WO tetap mono */
   #ax_note,#tf_loc,#tf_note,#in_desc,#in_loc,#in_remarks{font-family:'Inter',sans-serif;}
   .form-v2 .field input::placeholder{font-family:'Inter',sans-serif;text-transform:none;letter-spacing:0;}
-  .form-v2 .field input:focus,.form-v2 .field select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-dim);}
+  .form-v2 .field input:focus,.form-v2 .field select:focus{outline:none;border-color:var(--text-muted);box-shadow:none;}
   #ax_found,#tf_found{display:none;}
 
   /* Status: tombol RFU / NOT RFU menggantikan <select> */
@@ -310,7 +310,7 @@
 
   /* Qty: tombol - / + di kiri-kanan */
   .qty-step{display:grid;grid-template-columns:46px 1fr 46px;height:46px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface);overflow:hidden;}
-  .qty-step:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-dim);}
+  .qty-step:focus-within{border-color:var(--text-muted);}
   .qs-btn{display:grid;place-items:center;border:none;background:none;color:var(--text-muted);cursor:pointer;}
   .qs-btn:hover{background:var(--surface-2);color:var(--text);}
   .qs-btn svg{width:16px;height:16px;}

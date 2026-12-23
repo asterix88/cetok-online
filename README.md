@@ -24,6 +24,9 @@ sql/         perubahan database, dijalankan manual di Supabase
 | `tema-hidup.css` | bayangan, tema gelap/terang, halaman masuk |
 | `edit-baris.css` | edit langsung di baris stok (admin) |
 | `log-admin.css` | halaman Log Admin |
+| `pilih-part.css` | daftar hasil cari part di Ambil dan Update |
+| `notif.css` | notifikasi singkat |
+| `layar.css` | penyesuaian HP dan laptop kecil |
 
 ## File JS
 
@@ -33,8 +36,10 @@ Urutan `<script>` di `index.html` penting: `script.js` dimuat pertama,
 | File | Isi |
 |---|---|
 | `script.js` | inti: koneksi Supabase, tab Stok, Ambil, Transfer, Input, Riwayat |
+| `notif.js` | notifikasi singkat (berhasil, gagal, isian kurang) |
 | `wo.js` | kolom WO di form |
 | `aging.js` | hitungan aging (hari sejak input) |
+| `pilih-part.js` | daftar hasil cari part di Ambil dan Update |
 | `riwayat-kartu.js` | kartu riwayat (HP dan desktop) |
 | `stok-kartu.js` | kartu stok di HP |
 | `edit-baris.js` | edit, ubah aging, dan hapus baris stok (admin) |

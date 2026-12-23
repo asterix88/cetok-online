@@ -184,11 +184,11 @@ async function ebJalankan(kerja){
     const { data, pesan } = await kerja();
     parts = data.parts;
     ebState.id = null; ebState.draft = null; ebState.tanyaHapus = false;
-    toast(pesan);
+    notifBerhasil(pesan);
     populateLocationFilter();
     render();
   }catch(e){
-    toast(e.message || 'Gagal menyimpan. Cek koneksi lalu coba lagi.', 'error');
+    notifGagal('Gagal menyimpan', e.message || 'Cek koneksi lalu coba lagi.');
   }finally{
     ebState.sibuk = false;
   }
@@ -204,7 +204,7 @@ function ebDataUtamaBerubah(p, d){
 function ebSimpan(){
   const p = ebPart(), d = ebState.draft;
   const salah = ebCekDraft(d);
-  if(salah){ toast(salah, 'error'); return; }
+  if(salah){ notif(salah); return; }
   ebJalankan(async ()=>{
     let data = null;
     // Data utama disimpan hanya kalau memang berubah. Edit aging / WO saja
@@ -221,7 +221,7 @@ function ebSimpan(){
     const agingAwal = p.aging_sejak ? ebTanggalIso(p.aging_sejak) : '';
     if(d.aging !== agingAwal) data = await runScript('ubahAgingPart', p.id, d.aging);
     if(!data) data = await runScript('getAllData');   // tidak ada yang berubah
-    return { data, pesan: 'Perubahan data stok tersimpan' };
+    return { data, pesan: 'Perubahan tersimpan' };
   });
 }
 
@@ -229,7 +229,7 @@ function ebHapus(){
   const p = ebPart();
   ebJalankan(async ()=>({
     data: await runScript('deletePart', p.id),
-    pesan: `Berhasil menghapus ${p.pn}`
+    pesan: `${p.pn} dihapus`
   }));
 }
 

@@ -94,11 +94,7 @@ function sarankanPartDariWo(){
     pilihPartDariWo(cocok[0].id);
     return;
   }
-  kotak.innerHTML = `<div class="suggest-scroll">` + cocok.map(p => `
-    <button type="button" class="btn btn-outline saran-wo" onclick="pilihPartDariWo('${p.id}')">
-      <span class="mono">${hl(p.wo, q)}</span> — ${esc(p.desc)}
-      <span class="saran-wo-info"><span class="mono">${esc(p.pn)}</span> · ${esc(p.unit)} · ${esc(p.loc || '-')} · stok ${p.qty} ${statusBadge(p.status)}</span>
-    </button>`).join('') + `</div>`;
+  kotak.innerHTML = daftarPilihPartHtml(cocok, 'pilihPartDariWo');   // pilih-part.js
 }
 
 function pilihPartDariWo(id){

@@ -1,0 +1,35 @@
+/* =====================================================================
+   layar.css -- Penyesuaian per ukuran layar (HP dan laptop kecil)
+   ===================================================================== */
+
+/* ---- HP: status terbaca, tombol cukup besar untuk jari ---- */
+@media (max-width:899px){
+  #tab-stok .status-badge,#riwayatList .status-badge{font-size:13px;}
+  .theme-toggle,.akun-btn .akun-inisial{width:40px;height:40px;}
+  .sk .eb-btn{width:40px;height:40px;}
+  .sk .eb-btn svg{width:18px;height:18px;}
+  .rk-lainnya{width:40px;height:40px;right:6px;bottom:6px;}
+  .pagination button{min-height:40px;}
+}
+
+/* ---- Laptop kecil / tablet mendatar: menu samping cukup ikon + nama,
+   sisanya dipakai untuk tabel ---- */
+@media (min-width:900px) and (max-width:1239px){
+  :root{--lebar-menu-samping:80px;--tinggi-merek:64px;}
+  .top-row > div:first-child{margin:12px 8px 0;padding:8px 0;}
+  header.top h1{font-size:0;justify-content:center;gap:0;}   /* logo saja */
+  header.top .sub{display:none;}
+  nav.tabs{margin-top:calc(var(--tinggi-merek) + 12px);padding:10px 8px;}
+  nav.tabs button{flex-direction:column;justify-content:center;gap:5px;padding:10px 2px;font-size:11px;}
+  nav.tabs button.active::before{left:-8px;}
+
+  .app > main{padding-left:20px;padding-right:20px;}
+  .judul-halaman,.stats{margin-left:20px;}
+  .top-actions{margin-right:20px;}
+  .stok-alat .filter-btn{min-width:124px;}
+  #urutBtn{flex-shrink:0;min-width:112px;}
+}
+@media (min-width:900px) and (max-width:1023px){
+  .stok-alat{flex-wrap:wrap;}
+  .stok-alat .stok-cari{flex-basis:100%;}
+}

@@ -10,7 +10,7 @@
 //      peringatan
 //
 // Butuh: script.js dimuat lebih dulu (variabel sb, isAdmin, init(),
-// updateAdminUI(), toast(), esc()).
+// updateAdminUI(), esc()) dan notif.js (notifBerhasil()).
 // Database: lihat sql/01-login-nrp.sql (tabel karyawan & fungsi-fungsinya).
 // =====================================================================
 
@@ -212,7 +212,7 @@ elFormPinBaru.addEventListener('submit', async (e)=>{
     if(errTandai) throw errTandai;
 
     karyawanLogin.wajib_ganti_pin = false;
-    toast('PIN tersimpan');
+    notifBerhasil('PIN tersimpan');
     bukaAplikasi();
   }catch(err){
     errEl.textContent = 'Gagal menyimpan PIN: ' + (err.message || err);

@@ -62,7 +62,7 @@ async function loadLogPage(page){
     p_sampai: document.getElementById('log_sampai').value || null,
     p_nrp: document.getElementById('log_admin').value || null,
   });
-  if(error){ toast('Gagal memuat log: ' + error.message); return; }
+  if(error){ notifGagal('Gagal memuat log', error.message); return; }
 
   logPage = page;
   logRows = data.rows || [];

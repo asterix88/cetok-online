@@ -51,7 +51,7 @@
 .card{box-shadow:var(--bayang-2),var(--kilau-atas);border-color:var(--border);}
 
 input,select{box-shadow:var(--bayang-1);}
-input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 18%,transparent);}
+input:focus,select:focus{outline:none;border-color:var(--text-muted);box-shadow:none;}
 input[readonly]{box-shadow:none;}
 
 button.btn{transition:filter .15s ease, transform .15s ease, box-shadow .15s ease;}
@@ -85,9 +85,8 @@ header.top{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filt
 /* ---------------------------------------------------------------------
    4. Filter (cari, status, lokasi, unit, urutan, jenis riwayat)
    --------------------------------------------------------------------- */
-.stok-alat .stok-cari input,#riwayat_search{background:var(--surface);}
+.stok-alat .stok-cari input,#riwayat_search{background-color:var(--surface);}
 .filter-btn{box-shadow:var(--bayang-1);}
-.filter-btn.active{box-shadow:var(--bayang-1),0 0 0 3px color-mix(in srgb,var(--amber) 12%,transparent);}
 .stok-status button.on,.riwayat-jenis button.on,.seg-status button.on{box-shadow:0 1px 2px rgba(0,0,0,.10),0 0 0 1px var(--border);}
 .stok-status button[data-status="RFU"].on{color:var(--green);}
 .stok-status button[data-status="NOT RFU"].on{color:var(--red);}

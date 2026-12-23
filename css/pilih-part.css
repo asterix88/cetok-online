@@ -1,0 +1,31 @@
+/* =====================================================================
+   pilih-part.css -- Daftar hasil cari part (pasangan pilih-part.js)
+   Desktop: lima kolom tetap. HP: dua baris per part.
+   ===================================================================== */
+.pp{max-height:320px;overflow-y:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);}
+.pp-kepala,.pp-baris{display:grid;grid-template-columns:84px minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1fr) 72px;gap:12px;align-items:center;padding:0 14px;}
+.pp-kepala{position:sticky;top:0;height:34px;background:var(--surface-2);font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--border);}
+.pp-judul{display:flex;gap:10px;align-items:baseline;padding:12px 14px 8px;font-size:13.5px;}
+.pp-judul .mono{font-size:12.5px;color:var(--text-muted);}
+.pp-baris + .pp-judul{border-top:1px solid var(--border);}
+.pp-baris{width:100%;min-height:42px;border:none;border-top:1px solid var(--border);background:none;color:var(--text);font:400 13px 'Inter',sans-serif;text-align:left;cursor:pointer;}
+.pp-baris:hover,.pp-baris:focus-visible{background:var(--surface-2);outline:none;}
+.pp-baris .mono{font-size:12.5px;}
+.pp .status-badge{font-size:12.5px;padding:0;}
+.pp-lokasi{font-weight:600;}
+.pp-aging{text-align:right;white-space:nowrap;}
+
+@media (max-width:899px){
+  .pp{margin-top:8px;}
+  .pp-kepala{display:none;}
+  .pp-baris{grid-template-columns:78px minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;}
+  .pp-status{grid-row:1;}
+  .pp-lokasi{grid-row:1;grid-column:2;}
+  .pp-aging{grid-row:1;grid-column:3;}
+  .pp-wo{grid-row:2;grid-column:2;}
+  .pp-unit{grid-row:2;grid-column:3;text-align:right;}
+  .pp-wo,.pp-unit{color:var(--text-muted);}
+}
+@media (min-width:900px){
+  #ax_wo_matches{order:1;}   /* di bawah kolom WO dan Parts Number, selebar form */
+}
