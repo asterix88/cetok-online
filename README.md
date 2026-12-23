@@ -25,6 +25,7 @@ sql/         perubahan database, dijalankan manual di Supabase
 | `edit-baris.css` | edit langsung di baris stok (admin) |
 | `log-admin.css` | halaman Log Admin |
 | `pilih-part.css` | daftar hasil cari part di Ambil dan Update |
+| `pilih-lokasi.css` | daftar pilihan di isian Lokasi |
 | `notif.css` | notifikasi, pesan salah isi, pesan gagal simpan |
 | `layar.css` | penyesuaian HP dan laptop kecil |
 
@@ -40,6 +41,7 @@ Urutan `<script>` di `index.html` penting: `script.js` dimuat pertama,
 | `wo.js` | kolom WO di form |
 | `aging.js` | hitungan aging (hari sejak input) |
 | `pilih-part.js` | daftar hasil cari part di Ambil dan Update |
+| `pilih-lokasi.js` | daftar pilihan di isian Lokasi, tambah lokasi baru |
 | `riwayat-kartu.js` | kartu riwayat (HP dan desktop) |
 | `stok-kartu.js` | kartu stok di HP |
 | `edit-baris.js` | edit, ubah aging, dan hapus baris stok (admin) |

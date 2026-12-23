@@ -1,0 +1,22 @@
+/* =====================================================================
+   pilih-lokasi.css -- Daftar lokasi (pilih-lokasi.js)
+   Panel kecil yang muncul halus tepat di bawah isian.
+   ===================================================================== */
+.pl-wadah{position:relative;}
+.pl-daftar{position:absolute;left:0;right:0;z-index:30;max-height:248px;overflow-y:auto;padding:5px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--bayang-2);
+  animation:pl-muncul .14s ease-out;}
+@keyframes pl-muncul{from{opacity:0;transform:translateY(-4px);}}
+.pl-daftar.pl-diam{animation:none;}   /* sudah terbuka, hanya disaring ulang */
+
+.pl-daftar button{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 10px;border:none;border-radius:var(--radius-sm);background:none;
+  color:var(--text);font:400 14px 'Inter',sans-serif;text-align:left;cursor:pointer;transition:background .1s;}
+.pl-daftar button:hover,.pl-daftar button.sorot{background:var(--surface-2);}
+.pl-daftar button.on{font-weight:600;}
+.pl-daftar svg{flex:none;width:15px;height:15px;color:var(--text-muted);}
+.pl-daftar .pl-nama{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+@media (max-width:899px){
+  .pl-daftar button{min-height:44px;}
+}
+@media (prefers-reduced-motion:reduce){.pl-daftar{animation:none;}}

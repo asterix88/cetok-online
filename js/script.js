@@ -166,6 +166,7 @@ async function runScript(fnName, ...args){
 
   if (fnName === 'inputBarang') {
     const [unit, pn, desc, loc, qty, nama, status, remarks, wo] = args;
+    await daftarkanLokasi(loc);   // pilih-lokasi.js
     const { error } = await sb.rpc('input_barang', {
       p_unit: unit, p_pn: pn, p_desc: desc, p_loc: loc, p_qty: qty, p_nama: nama, p_status: status, p_remarks: remarks,
       p_wo: wo || null
@@ -192,6 +193,7 @@ async function runScript(fnName, ...args){
   if (fnName === 'transferStok') {
     // wo kosong = WO lama ikut pindah (diatur di RPC transfer_stok)
     const [id, qty, destLoc, destStatus, note, nama, wo] = args;
+    await daftarkanLokasi(destLoc);
     const { error } = await sb.rpc('transfer_stok', {
       p_source_id: id, p_qty: qty, p_dest_loc: destLoc, p_dest_status: destStatus, p_note: note, p_nama: nama,
       p_wo: wo || null
@@ -203,6 +205,7 @@ async function runScript(fnName, ...args){
   // --- Fungsi khusus admin (butuh login, dicek lewat RLS di database) ---
   if (fnName === 'updatePart') {
     const [id, unit, pn, desc, loc, qty, status, remarks] = args;
+    await daftarkanLokasi(loc);
     const { error } = await sb.rpc('update_part', {
       p_id: id, p_unit: unit, p_pn: pn, p_desc: desc, p_loc: loc, p_qty: qty, p_status: status, p_remarks: remarks
     });
@@ -261,6 +264,7 @@ function init(){
     buildSelectors();
   }catch(e){ showFatalError('Gagal buildSelectors: ' + e.message); }
   loadData();
+  muatLokasi();   // pilih-lokasi.js
 }
 
 async function loadData(){
@@ -361,8 +365,8 @@ function getUniqueLocations(){
   // Kumpulkan lokasi unik, tanpa peduli besar-kecil huruf.
   // Key pakai versi lowercase (buat pembanding), tapi yang ditampilkan
   // tetap pakai penulisan asli yang pertama kali ketemu di data.
-  // Dipakai bareng oleh filter lokasi di tab Stok DAN saran datalist
-  // di kolom "Lokasi" pada form Input Barang.
+  // Dipakai bareng oleh filter lokasi di tab Stok dan pilihan di isian
+  // Lokasi (pilih-lokasi.js).
   const map = new Map();
   parts.forEach(p=>{
     const raw = (p.loc || '').trim();
@@ -383,10 +387,6 @@ function populateLocationFilter(){
 
   // Pertahankan pilihan lokasi sebelumnya kalau masih ada di data terbaru
   if(locations.some(loc=>loc.toLowerCase()===prevValue)) sel.value = prevValue;
-
-  // Isi ulang saran datalist buat kolom "Lokasi" di form Input Barang
-  document.getElementById('loc_datalist').innerHTML =
-    locations.map(loc=>`<option value="${esc(loc)}">`).join('');
 }
 document.getElementById('stok_loc_filter').addEventListener('change', ()=>{ stokPage = 1; renderStokSheet(); });
 document.getElementById('stok_status_filter').addEventListener('change', ()=>{ stokPage = 1; renderStokSheet(); });
@@ -732,6 +732,7 @@ async function inputBarang(){
   if(!pn) return isianSalah('in_pn', 'Parts Number wajib diisi');
   if(!desc) return isianSalah('in_desc', 'Part Name wajib diisi');
   if(!loc) return isianSalah('in_loc', 'Lokasi wajib diisi');
+  if(!lokasiTerdaftar('in_loc')) return;   // pilih-lokasi.js
   if(!woBenar(wo)) return isianSalah('in_wo', PESAN_WO_SALAH);
   if(!Number.isInteger(qty) || qty<=0) return isianSalah('in_qty', 'Qty harus angka bulat, minimal 1');
   if(!nama){ notif('Nama wajib diisi'); return; }
@@ -744,6 +745,7 @@ async function inputBarang(){
     parts = data.parts; transactions = data.transactions;
     notif(`${desc.toUpperCase()} ditambahkan ke ${loc.toUpperCase()}`);
     document.getElementById('in_pn').value=''; document.getElementById('in_desc').value=''; document.getElementById('in_loc').value=''; document.getElementById('in_qty').value=''; document.getElementById('in_status').value='RFU'; document.getElementById('in_remarks').value=''; document.getElementById('in_wo').value='';
+    populateLocationFilter();
     render();
   }catch(e){ gagalSimpan('btnInput', e); }
   btn.textContent='Simpan Input';
@@ -886,6 +888,7 @@ async function transferBarang(){
   const wo = bacaWo('tf_wo');
   if(!woBenar(wo)) return isianSalah('tf_wo', PESAN_WO_SALAH);
   if(!destLoc) return isianSalah('tf_loc', 'Lokasi wajib diisi');
+  if(!lokasiTerdaftar('tf_loc')) return;   // pilih-lokasi.js
   if(!nama){ notif('Nama wajib diisi'); return; }
   const woTetap = !wo || wo === (part.wo || '');
   if(destLoc.toLowerCase() === (part.loc||'').trim().toLowerCase() && destStatus === (part.status||'').toUpperCase() && woTetap){
@@ -901,6 +904,7 @@ async function transferBarang(){
     document.getElementById('tf_pn').value=''; document.getElementById('tf_loc').value=''; document.getElementById('tf_note').value='';
     siapkanWoTransfer(null);
     document.getElementById('tf_found').innerHTML=''; tfSelectedPartId=null;
+    populateLocationFilter();
     render();
   }catch(e){ gagalSimpan('btnTransfer', e); }
   btn.textContent='Simpan Update';
@@ -1199,7 +1203,7 @@ function paTransferHtml(p){
   const st = (p.status||'RFU').toUpperCase();
   return paContextHtml(p) + `
     <div class="field"><label for="pa_loc">Lokasi</label>
-      <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" value="${esc(here)}" placeholder="cth: Laydown, Logistik, Lemari Hijau">
+      <input id="pa_loc" class="mono" autocomplete="off" value="${esc(here)}" placeholder="cth: Laydown, Logistik, Lemari Hijau">
       ${chips.length ? `<div class="pa-chips">${chips.map(l=>`<button type="button" class="pa-chip" data-pa="loc" data-loc="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
     </div>
     <div class="field"><label for="pa_wo">WO</label>
@@ -1284,6 +1288,7 @@ function paBind(p){
 
 async function paSubmit(kind){
   const p = paPart(); if(!p || paState.busy) return;
+  if(kind === 'transfer' && !lokasiTerdaftar('pa_loc')) return;   // pilih-lokasi.js
   const errEl = document.getElementById('pa_err');
   const btn = document.getElementById('pa_submit');
   const val = id => (document.getElementById(id)?.value || '').trim();

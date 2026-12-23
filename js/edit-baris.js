@@ -72,7 +72,7 @@ function ebIsian(nama, d){
   if(nama === 'qty')    return `<input ${k} type="number" min="0" inputmode="numeric" value="${esc(d.qty)}">`;
   if(nama === 'wo')     return `<input ${k} inputmode="numeric" maxlength="${PANJANG_WO}" autocomplete="off" value="${esc(d.wo)}">`;
   if(nama === 'aging')  return `<input ${k} type="date" max="${ebTanggalIso(Date.now())}" value="${esc(d.aging)}">`;
-  if(nama === 'loc')    return `<input ${k} list="loc_datalist" autocomplete="off" value="${esc(d.loc)}">`;
+  if(nama === 'loc')    return `<input ${k} autocomplete="off" value="${esc(d.loc)}">`;
   return `<input ${k} autocomplete="off" value="${esc(d[nama])}">`;
 }
 
@@ -213,6 +213,8 @@ function ebSimpan(){
   const p = ebPart(), d = ebState.draft;
   const salah = ebCekDraft(d);
   if(salah){ ebPesan(salah); return; }
+  const isianLokasi = [...document.querySelectorAll('.eb-edit [data-isi="loc"]')].find(el => el.offsetParent !== null);
+  if(d.loc.trim() !== (p.loc || '') && !lokasiTerdaftar(isianLokasi)) return;   // pilih-lokasi.js
   ebJalankan(async ()=>{
     let data = null;
     // Data utama disimpan hanya kalau memang berubah. Edit aging / WO saja
