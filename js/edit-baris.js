@@ -72,7 +72,7 @@ function ebIsian(nama, d){
   if(nama === 'qty')    return `<input ${k} type="number" min="0" inputmode="numeric" value="${esc(d.qty)}">`;
   if(nama === 'wo')     return `<input ${k} inputmode="numeric" maxlength="${PANJANG_WO}" autocomplete="off" value="${esc(d.wo)}">`;
   if(nama === 'aging')  return `<input ${k} type="date" max="${ebTanggalIso(Date.now())}" value="${esc(d.aging)}">`;
-  if(nama === 'loc')    return `<input ${k} list="loc_datalist" autocomplete="off" value="${esc(d.loc)}">`;
+  if(nama === 'loc')    return `<input ${k} autocomplete="off" value="${esc(d.loc)}">`;
   return `<input ${k} autocomplete="off" value="${esc(d[nama])}">`;
 }
 
@@ -168,7 +168,7 @@ function ebTanyaHapus(ya){
 
 // Cek isian sebelum disimpan. Mengembalikan pesan salah, atau '' kalau aman.
 function ebCekDraft(d){
-  if(!d.pn.trim() || !d.desc.trim()) return 'Parts number dan description wajib diisi.';
+  if(!d.pn.trim() || !d.desc.trim()) return 'Parts Number dan Part Name wajib diisi.';
   const qty = Number(d.qty);
   if(d.qty === '' || !Number.isInteger(qty) || qty < 0) return 'Qty harus angka bulat 0 atau lebih.';
   if(!woBenar(d.wo.trim())) return PESAN_WO_SALAH;
@@ -184,11 +184,11 @@ async function ebJalankan(kerja){
     const { data, pesan } = await kerja();
     parts = data.parts;
     ebState.id = null; ebState.draft = null; ebState.tanyaHapus = false;
-    toast(pesan);
+    notif(pesan);
     populateLocationFilter();
     render();
   }catch(e){
-    toast(e.message || 'Gagal menyimpan. Cek koneksi lalu coba lagi.', 'error');
+    ebPesan(pesanGagal(e));
   }finally{
     ebState.sibuk = false;
   }
@@ -201,10 +201,20 @@ function ebDataUtamaBerubah(p, d){
     .some(k => String(d[k]).trim() !== String(awal[k]).trim());
 }
 
+// Pesan salah di baris tombol form edit, hilang saat form digambar ulang
+function ebPesan(teks){
+  document.querySelectorAll('.eb-kaki').forEach(kaki => {
+    kaki.querySelector('.pesan-salah')?.remove();
+    kaki.insertAdjacentHTML('afterbegin', `<div class="pesan-salah" role="alert">${esc(teks)}</div>`);
+  });
+}
+
 function ebSimpan(){
   const p = ebPart(), d = ebState.draft;
   const salah = ebCekDraft(d);
-  if(salah){ toast(salah, 'error'); return; }
+  if(salah){ ebPesan(salah); return; }
+  const isianLokasi = [...document.querySelectorAll('.eb-edit [data-isi="loc"]')].find(el => el.offsetParent !== null);
+  if(d.loc.trim() !== (p.loc || '') && !lokasiTerdaftar(isianLokasi)) return;   // pilih-lokasi.js
   ebJalankan(async ()=>{
     let data = null;
     // Data utama disimpan hanya kalau memang berubah. Edit aging / WO saja
@@ -221,7 +231,7 @@ function ebSimpan(){
     const agingAwal = p.aging_sejak ? ebTanggalIso(p.aging_sejak) : '';
     if(d.aging !== agingAwal) data = await runScript('ubahAgingPart', p.id, d.aging);
     if(!data) data = await runScript('getAllData');   // tidak ada yang berubah
-    return { data, pesan: 'Perubahan data stok tersimpan' };
+    return { data, pesan: `${d.desc.trim().toUpperCase()} diperbarui` };
   });
 }
 
@@ -229,7 +239,7 @@ function ebHapus(){
   const p = ebPart();
   ebJalankan(async ()=>({
     data: await runScript('deletePart', p.id),
-    pesan: `Berhasil menghapus ${p.pn}`
+    pesan: `${p.desc} dihapus`
   }));
 }
 

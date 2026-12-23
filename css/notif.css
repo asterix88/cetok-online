@@ -1,0 +1,22 @@
+/* =====================================================================
+   notif.css -- Notifikasi dan pesan salah (pasangan notif.js)
+   ===================================================================== */
+/* Warna dibalik dari halaman supaya terbaca di atas tabel maupun form */
+.notif{position:fixed;left:16px;right:16px;bottom:20px;z-index:700;padding:13px 16px;border-radius:var(--radius);
+  background:var(--text);color:var(--bg);font-size:14px;font-weight:500;line-height:1.35;
+  opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .15s,transform .15s,visibility .15s;}
+.notif.tampil{opacity:1;visibility:visible;transform:none;}
+@media (prefers-reduced-motion:reduce){.notif{transition:none;transform:none;}}
+
+.pesan-salah{margin-top:6px;font-size:13px;line-height:1.35;color:var(--red);}
+.field input[aria-invalid="true"],.form-v2 .field input[aria-invalid="true"],.eb-in[aria-invalid="true"],
+.qty-step:has([aria-invalid="true"]){border-color:var(--red);}
+.pesan-gagal{margin:0 0 10px;}
+
+@media (min-width:900px){
+  /* Di tengah area isi, bukan di tengah layar (ada menu samping) */
+  .notif{left:calc(50% + var(--lebar-menu-samping) / 2);right:auto;bottom:28px;max-width:480px;transform:translate(-50%,6px);}
+  .notif.tampil{transform:translate(-50%,0);}
+  .form-kaki .pesan-gagal{flex:1;margin:0;text-align:right;}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){.notif{transform:translate(-50%,0);}}

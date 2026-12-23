@@ -11,7 +11,7 @@
 </script>
 <base target="_top">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CETOK ONLINE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -22,6 +22,10 @@
 <link rel="stylesheet" href="css/tema-hidup.css">
 <link rel="stylesheet" href="css/edit-baris.css">
 <link rel="stylesheet" href="css/log-admin.css">
+<link rel="stylesheet" href="css/pilih-part.css">
+<link rel="stylesheet" href="css/notif.css">
+<link rel="stylesheet" href="css/pilih-lokasi.css">
+<link rel="stylesheet" href="css/layar.css">
 </head>
 <body class="cek-sesi" data-tab="stok">
 <!-- ================= LOGIN NRP (diatur oleh auth.js) =================
@@ -115,7 +119,7 @@
       <!-- Alat stok (stok-filter.js). Nilai filter tetap disimpan di <select>
            tersembunyi supaya logika filter & export tidak berubah. -->
       <div class="stok-alat" id="stokAlat">
-        <div class="field stok-cari"><input id="stok_search" placeholder="Cari parts number, nama part, atau WO"></div>
+        <div class="field stok-cari"><input id="stok_search" placeholder="Cari parts number, part name, atau WO"></div>
         <div class="stok-status" id="stokStatus" role="group" aria-label="Filter status">
           <button type="button" data-status="" class="on">Semua</button>
           <button type="button" data-status="RFU">RFU</button>
@@ -159,18 +163,20 @@
       <div class="card form-kartu">
         <div class="form-bagian"><h3 class="form-judul">Part</h3><div class="form-grid">
           <!-- WO input paling atas: ketik WO yang melekat di part, part yang cocok langsung disarankan (wo.js) -->
-          <div class="field"><label for="ax_wo">WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="ax_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Cari part lewat WO"></div><div id="ax_wo_matches"></div></div>
-          <div class="field"><label>Parts Number</label><input id="ax_pn" class="mono" placeholder="Ketik parts number atau nama part"><div id="ax_matches"></div></div>
+          <div class="field"><label for="ax_wo">WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="ax_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Cari part lewat WO"></div></div>
+          <div id="ax_wo_matches" class="span2"></div>
+          <div class="field"><label for="ax_pn">Parts Number</label><input id="ax_pn" class="mono" placeholder="Ketik parts number atau part name"></div>
+          <div id="ax_matches" class="span2"></div>
           <div id="ax_found" class="span2"></div>
         </div></div>
         <div class="form-bagian"><h3 class="form-judul">Pengambilan</h3><div class="form-grid">
           <!-- WO pengambilan: dicatat di riwayat, tidak mengubah WO input part (sql/06-wo-ambil.sql) -->
           <div class="field"><label for="ax_wo_ambil">WO Pengambilan</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="ax_wo_ambil" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
-          <div class="field span2"><label>Keterangan Keperluan</label><input id="ax_note" class="mono" placeholder="cth: Perbaikan unit E5138"></div>
+          <div class="field span2"><label for="ax_note">Keterangan</label><input id="ax_note" class="mono" placeholder="cth: Perbaikan unit E5138"></div>
         </div></div>
         <div class="form-kaki">
-          <div class="field"><label>Nama Pengambil</label><input id="ax_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
-          <button class="btn btn-red btn-block" id="btnAmbil" onclick="ambilBarang()">Simpan Ambil Barang</button>
+          <div class="field"><label for="ax_nama">Nama</label><input id="ax_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
+          <button class="btn btn-red btn-block" id="btnAmbil" onclick="ambilBarang()">Simpan Ambil</button>
         </div>
       </div>
       <aside class="card form-panel" id="ax_panel"></aside>
@@ -180,23 +186,24 @@
       <div class="form-v2">
       <div class="card form-kartu">
         <div class="form-bagian"><h3 class="form-judul">Part</h3><div class="form-grid">
-          <div class="field span2"><label>Parts Number</label><input id="tf_pn" class="mono" placeholder="Ketik parts number atau nama part"><div id="tf_matches"></div></div>
+          <div class="field span2"><label for="tf_pn">Parts Number</label><input id="tf_pn" class="mono" placeholder="Ketik parts number atau part name"></div>
+          <div id="tf_matches" class="span2"></div>
           <div id="tf_found" class="span2"></div>
         </div></div>
         <div class="form-bagian"><h3 class="form-judul">Tujuan</h3><div class="form-grid">
-          <div class="field"><label>Lokasi Tujuan</label><input id="tf_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau"></div>
-          <div class="field"><label>Status Tujuan</label>
+          <div class="field"><label for="tf_loc">Lokasi</label><input id="tf_loc" class="mono" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau"></div>
+          <div class="field"><label for="tf_status">Status</label>
             <select id="tf_status">
               <option value="RFU">RFU</option>
               <option value="NOT RFU">NOT RFU</option>
             </select><div class="seg-status" data-untuk="tf_status"><button type="button" data-nilai="RFU">RFU</button><button type="button" data-nilai="NOT RFU">NOT RFU</button></div>
           </div>
           <!-- Kosong = WO lama ikut pindah. Diisi = WO baru menggantikan. -->
-          <div class="field"><label for="tf_wo">No. WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="tf_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
-          <div class="field span2"><label>Keterangan</label><input id="tf_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan"></div>
+          <div class="field"><label for="tf_wo">WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="tf_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
+          <div class="field span2"><label for="tf_note">Keterangan</label><input id="tf_note" class="mono" placeholder="cth: Kirim ke vendor untuk perbaikan"></div>
         </div></div>
         <div class="form-kaki">
-          <div class="field"><label>Nama</label><input id="tf_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
+          <div class="field"><label for="tf_nama">Nama</label><input id="tf_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
           <button class="btn btn-amber btn-block" id="btnTransfer" onclick="transferBarang()">Simpan Update</button>
         </div>
       </div>
@@ -207,33 +214,32 @@
       <div class="form-v2">
       <div class="card form-kartu">
         <div class="form-bagian"><h3 class="form-judul">Part</h3><div class="form-grid">
-          <div class="field"><label>Unit Model</label><select id="in_unit"></select></div>
-          <div class="field"><label>Parts Number</label><input id="in_pn" class="mono" placeholder="cth: 07040-11209"><div id="in_matches"></div></div>
-          <div class="field span2"><label>Parts Description</label><input id="in_desc" class="mono" placeholder="cth: Starting motor"></div>
+          <div class="field"><label for="in_unit">Unit</label><select id="in_unit"></select></div>
+          <div class="field"><label for="in_pn">Parts Number</label><input id="in_pn" class="mono" placeholder="cth: 07040-11209"><div id="in_matches"></div></div>
+          <div class="field span2"><label for="in_desc">Part Name</label><input id="in_desc" class="mono" placeholder="cth: Starting motor"></div>
         </div></div>
         <div class="form-bagian"><h3 class="form-judul">Penyimpanan</h3><div class="form-grid">
-          <div class="field"><label>Lokasi Penyimpanan</label><input id="in_loc" class="mono" list="loc_datalist" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau"></div>
-          <div class="field"><label for="in_wo">No. WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="in_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
-          <datalist id="loc_datalist"></datalist>
-          <div class="field"><label>Status</label>
+          <div class="field"><label for="in_loc">Lokasi</label><input id="in_loc" class="mono" autocomplete="off" placeholder="cth: Laydown, Logistik, Lemari Hijau"></div>
+          <div class="field"><label for="in_wo">WO</label><div class="wo-inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><input id="in_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: 200012345678"></div></div>
+          <div class="field"><label for="in_status">Status</label>
             <select id="in_status">
               <option value="RFU" selected>RFU</option>
               <option value="NOT RFU">NOT RFU</option>
             </select><div class="seg-status" data-untuk="in_status"><button type="button" data-nilai="RFU">RFU</button><button type="button" data-nilai="NOT RFU">NOT RFU</button></div>
           </div>
-          <div class="field"><label>Quantity</label><div class="qty-step"><button type="button" class="qs-btn" data-langkah="-1" data-untuk="in_qty" aria-label="Kurangi" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input id="in_qty" type="number" min="1" class="mono" placeholder="0"><button type="button" class="qs-btn" data-langkah="1" data-untuk="in_qty" aria-label="Tambah" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
-          <div class="field span2"><label>Remarks</label><input id="in_remarks" class="mono" placeholder="cth: kondisi barang, catatan tambahan"></div>
+          <div class="field"><label for="in_qty">Qty</label><div class="qty-step"><button type="button" class="qs-btn" data-langkah="-1" data-untuk="in_qty" aria-label="Kurangi" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input id="in_qty" type="number" min="1" class="mono" placeholder="0"><button type="button" class="qs-btn" data-langkah="1" data-untuk="in_qty" aria-label="Tambah" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+          <div class="field span2"><label for="in_remarks">Keterangan</label><input id="in_remarks" class="mono" placeholder="cth: kondisi barang, catatan tambahan"></div>
         </div></div>
         <div class="form-kaki">
-          <div class="field"><label>Nama Penginput</label><input id="in_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
-          <button class="btn btn-green btn-block" id="btnInput" onclick="inputBarang()">Simpan Input Barang</button>
+          <div class="field"><label for="in_nama">Nama</label><input id="in_nama" class="mono nama-login" readonly tabindex="-1"><div class="who-v2"><span class="who-ini"></span><div><div class="who-nama"></div><span class="who-nrp mono"></span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div></div>
+          <button class="btn btn-green btn-block" id="btnInput" onclick="inputBarang()">Simpan Input</button>
         </div>
       </div>
       <aside class="card form-panel" id="in_panel"></aside>
       </div>
     </section>
     <section id="tab-riwayat" style="display:none;">
-      <div class="field"><input id="riwayat_search" placeholder="Cari parts number, nama part, atau WO"></div>
+      <div class="field"><input id="riwayat_search" placeholder="Cari parts number, part name, atau WO"></div>
       <div class="filter-row">
         <select id="filterType"><option value="">Semua Jenis</option><option value="masuk">Input</option><option value="keluar">Ambil</option><option value="transfer">Update</option></select>
         <!-- Filter jenis berupa tombol (riwayat-kartu.js) -->
@@ -262,7 +268,7 @@
   </main>
 </div>
 
-<div id="toastRoot"></div>
+<div id="notif" class="notif" role="status" aria-live="polite"></div>
 
 <div id="filterSheet" class="sheet-overlay" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true">
@@ -285,11 +291,11 @@
 <div id="editRiwayatModal" class="modal-overlay" style="display:none;">
   <div class="modal-card">
     <h3>Edit Riwayat</h3>
-    <div class="field"><label>Unit Model</label><select id="er_unit"></select></div>
-    <div class="field"><label>Parts Number</label><input id="er_pn" class="mono"></div>
-    <div class="field"><label>Parts Description</label><input id="er_desc" class="mono"></div>
-    <div class="field"><label>Keterangan</label><input id="er_note" class="mono"></div>
-    <div class="field"><label>Nama</label><input id="er_nama" class="mono">
+    <div class="field"><label for="er_unit">Unit</label><select id="er_unit"></select></div>
+    <div class="field"><label for="er_pn">Parts Number</label><input id="er_pn" class="mono"></div>
+    <div class="field"><label for="er_desc">Part Name</label><input id="er_desc" class="mono"></div>
+    <div class="field"><label for="er_note">Keterangan</label><input id="er_note" class="mono"></div>
+    <div class="field"><label for="er_nama">Nama</label><input id="er_nama" class="mono">
       <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">Note : Hanya memperbaiki salah ketik di catatan. Jenis (Input/Ambil) dan Qty transaksi tidak bisa diubah di sini, agar stok tetap sinkron</div>
     </div>
     <div class="modal-error" id="editRiwayatError"></div>
@@ -301,8 +307,11 @@
 </div>
 
 <script src="js/script.js"></script>
+<script src="js/notif.js"></script>
+<script src="js/pilih-lokasi.js"></script>
 <script src="js/wo.js"></script>
 <script src="js/aging.js"></script>
+<script src="js/pilih-part.js"></script>
 <script src="js/riwayat-kartu.js"></script>
 <script src="js/pn-sap.js"></script>
 <script src="js/stok-kartu.js"></script>

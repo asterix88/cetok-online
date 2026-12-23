@@ -10,7 +10,7 @@
 //      pengambilan (boleh kosong) dan keperluan.
 //   4. Hanya part berstatus RFU dengan stok > 0 yang boleh diambil lewat link.
 //
-// Butuh: script.js (parts, switchTab, selectAmbilPart, toast).
+// Butuh: script.js (parts, switchTab, selectAmbilPart) dan notif.js.
 
 const idAmbilDariLink = new URLSearchParams(window.location.search).get('ambil');
 
@@ -21,9 +21,9 @@ function bukaLinkAmbil(){
   hapusParamLink();
 
   const part = parts.find(p => p.id === idAmbilDariLink);
-  if(!part){ toast('Part dari link tidak ditemukan.'); return; }
-  if((part.status || '').toUpperCase() !== 'RFU'){ toast('Part ini NOT RFU, tidak bisa diambil.'); return; }
-  if(!(part.qty > 0)){ toast('Stok part ini kosong.'); return; }
+  if(!part){ notif('Part dari link tidak ditemukan.'); return; }
+  if((part.status || '').toUpperCase() !== 'RFU'){ notif('Part ini NOT RFU, tidak bisa diambil.'); return; }
+  if(!(part.qty > 0)){ notif('Stok part ini kosong.'); return; }
 
   switchTab('ambil');
   selectAmbilPart(part.id);

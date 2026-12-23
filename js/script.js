@@ -15,7 +15,6 @@ window.onerror = function(msg, url, line, col){ showFatalError('JS Error: ' + ms
 function currentTheme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
 const ICON_MOON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 const ICON_SUN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 const ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
 const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/></svg>';
@@ -41,9 +40,10 @@ updateThemeIcon();
 // Judul halaman di desktop (tata-letak.css menyembunyikannya di HP)
 // Tombol simpan di panel Update (panel detail part)
 const LABEL_SIMPAN_UPDATE = 'Update komponen?';
-const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Update', input:'Input', riwayat:'Riwayat', log:'Log Admin' };
+const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Update', input:'Input', riwayat:'Riwayat', log:'Log' };
 
 function switchTab(tabName){
+  tutupNotif();   // notif.js
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
   document.getElementById('judulHalaman').textContent = JUDUL_TAB[tabName] || '';
   document.body.dataset.tab = tabName;   // dipakai CSS desktop: ringkasan RFU hanya di tab Stok
@@ -166,6 +166,7 @@ async function runScript(fnName, ...args){
 
   if (fnName === 'inputBarang') {
     const [unit, pn, desc, loc, qty, nama, status, remarks, wo] = args;
+    await daftarkanLokasi(loc);   // pilih-lokasi.js
     const { error } = await sb.rpc('input_barang', {
       p_unit: unit, p_pn: pn, p_desc: desc, p_loc: loc, p_qty: qty, p_nama: nama, p_status: status, p_remarks: remarks,
       p_wo: wo || null
@@ -192,6 +193,7 @@ async function runScript(fnName, ...args){
   if (fnName === 'transferStok') {
     // wo kosong = WO lama ikut pindah (diatur di RPC transfer_stok)
     const [id, qty, destLoc, destStatus, note, nama, wo] = args;
+    await daftarkanLokasi(destLoc);
     const { error } = await sb.rpc('transfer_stok', {
       p_source_id: id, p_qty: qty, p_dest_loc: destLoc, p_dest_status: destStatus, p_note: note, p_nama: nama,
       p_wo: wo || null
@@ -203,6 +205,7 @@ async function runScript(fnName, ...args){
   // --- Fungsi khusus admin (butuh login, dicek lewat RLS di database) ---
   if (fnName === 'updatePart') {
     const [id, unit, pn, desc, loc, qty, status, remarks] = args;
+    await daftarkanLokasi(loc);
     const { error } = await sb.rpc('update_part', {
       p_id: id, p_unit: unit, p_pn: pn, p_desc: desc, p_loc: loc, p_qty: qty, p_status: status, p_remarks: remarks
     });
@@ -245,24 +248,6 @@ async function runScript(fnName, ...args){
   throw new Error('Aksi tidak dikenal: ' + fnName);
 }
 
-// Toast biasa dianimasikan pop-in/pop-out. Kalau pesannya mengandung kata
-// "berhasil/tersimpan/dipindah" (pola yang sudah dipakai di semua transaksi
-// sukses di file ini), otomatis dianggap sukses -> border hijau + centang +
-// getar HP sebentar (kalau browser/perangkatnya dukung getar).
-function toast(msg, type){
-  if(!type){ type = /berhasil|tersimpan|dipindah/i.test(msg) ? 'success' : 'info'; }
-  const el = document.createElement('div');
-  el.className = 'toast toast-' + type;
-  el.innerHTML = (type === 'success' ? `<span class="toast-check">${ICON_CHECK}</span>` : '') + esc(msg);
-  document.getElementById('toastRoot').appendChild(el);
-  if(type === 'success' && navigator.vibrate){
-    try{ navigator.vibrate(60); }catch(e){}
-  }
-  setTimeout(()=>{
-    el.classList.add('toast-out');
-    setTimeout(()=>el.remove(), 180);
-  }, 2800);
-}
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // Badge kecil buat status RFU/NOT RFU. Status boleh KOSONG (null) --
 // misalnya otomatis dikosongkan saat qty habis -- ditampilkan beda,
@@ -279,6 +264,7 @@ function init(){
     buildSelectors();
   }catch(e){ showFatalError('Gagal buildSelectors: ' + e.message); }
   loadData();
+  muatLokasi();   // pilih-lokasi.js
 }
 
 async function loadData(){
@@ -379,8 +365,8 @@ function getUniqueLocations(){
   // Kumpulkan lokasi unik, tanpa peduli besar-kecil huruf.
   // Key pakai versi lowercase (buat pembanding), tapi yang ditampilkan
   // tetap pakai penulisan asli yang pertama kali ketemu di data.
-  // Dipakai bareng oleh filter lokasi di tab Stok DAN saran datalist
-  // di kolom "Lokasi Penyimpanan" pada form Input Barang.
+  // Dipakai bareng oleh filter lokasi di tab Stok dan pilihan di isian
+  // Lokasi (pilih-lokasi.js).
   const map = new Map();
   parts.forEach(p=>{
     const raw = (p.loc || '').trim();
@@ -401,10 +387,6 @@ function populateLocationFilter(){
 
   // Pertahankan pilihan lokasi sebelumnya kalau masih ada di data terbaru
   if(locations.some(loc=>loc.toLowerCase()===prevValue)) sel.value = prevValue;
-
-  // Isi ulang saran datalist buat kolom "Lokasi Penyimpanan" di form Input Barang
-  document.getElementById('loc_datalist').innerHTML =
-    locations.map(loc=>`<option value="${esc(loc)}">`).join('');
 }
 document.getElementById('stok_loc_filter').addEventListener('change', ()=>{ stokPage = 1; renderStokSheet(); });
 document.getElementById('stok_status_filter').addEventListener('change', ()=>{ stokPage = 1; renderStokSheet(); });
@@ -633,13 +615,13 @@ function exportStokExcel(){
   const rows = getFilteredStokRows()
     .slice()
     .sort((a,b) => a.unit.localeCompare(b.unit, 'id', {numeric:true}) || a.pn.localeCompare(b.pn, 'id', {numeric:true}));
-  if(rows.length===0){ toast('Tidak ada data untuk diexport'); return; }
+  if(rows.length===0){ notif('Tidak ada data untuk diexport'); return; }
 
   const dataForSheet = rows.map((p,i)=>({
     'No': i+1,
     'Parts Number': p.pn,
     'PN SAP': p.pn_sap || '-',
-    'Parts Description': p.desc,
+    'Part Name': p.desc,
     'Unit': p.unit,
     'Status': p.status || '-',
     [LABEL_WO_STOK]: p.wo || '-',
@@ -747,20 +729,26 @@ async function inputBarang(){
   const remarks = document.getElementById('in_remarks').value.trim();
   const nama = document.getElementById('in_nama').value.trim();
   const wo = bacaWo('in_wo');
-  if(!pn || !desc){ toast('Parts Number dan Description wajib diisi'); return; }
-  if(!woBenar(wo)){ toast(PESAN_WO_SALAH); return; }
-  if(!qty || qty<=0){ toast('Quantity harus lebih dari 0'); return; }
-  if(!nama){ toast('Nama penginput wajib diisi'); return; }
+  if(!pn) return isianSalah('in_pn', 'Parts Number wajib diisi');
+  if(!desc) return isianSalah('in_desc', 'Part Name wajib diisi');
+  if(!loc) return isianSalah('in_loc', 'Lokasi wajib diisi');
+  if(!lokasiTerdaftar('in_loc')) return;   // pilih-lokasi.js
+  if(!woBenar(wo)) return isianSalah('in_wo', PESAN_WO_SALAH);
+  if(!Number.isInteger(qty) || qty<=0) return isianSalah('in_qty', 'Qty harus angka bulat, minimal 1');
+  if(!nama){ notif('Nama wajib diisi'); return; }
+
+  bersihkanGagal('btnInput');
 
   const btn = document.getElementById('btnInput'); btn.disabled = true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('inputBarang', unit, pn, desc, loc, qty, nama, status, remarks, wo);
     parts = data.parts; transactions = data.transactions;
-    toast(`Input tersimpan untuk ${pn} di ${unit} (${status})`);
+    notif(`${desc.toUpperCase()} ditambahkan ke ${loc.toUpperCase()}`);
     document.getElementById('in_pn').value=''; document.getElementById('in_desc').value=''; document.getElementById('in_loc').value=''; document.getElementById('in_qty').value=''; document.getElementById('in_status').value='RFU'; document.getElementById('in_remarks').value=''; document.getElementById('in_wo').value='';
-    currentSheet = unit; render();
-  }catch(e){ toast('Gagal: ' + (e.message||e)); }
-  btn.textContent='Simpan Input Barang';
+    populateLocationFilter();
+    render();
+  }catch(e){ gagalSimpan('btnInput', e); }
+  btn.textContent='Simpan Input';
   updateInputButtonState();
 }
 
@@ -808,18 +796,10 @@ document.getElementById('ax_pn').addEventListener('input', function(e){
   const matchesEl = document.getElementById('ax_matches');
   if(!q){ matchesEl.innerHTML=''; return; }
   const matches = parts.filter(p=>partMatchesQuery(p,q));
-  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / nama part tidak ditemukan.</div>`; return; }
+  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / part name tidak ditemukan.</div>`; return; }
   if(matches.length===1 && matches[0].pn.toLowerCase()===q){ selectAmbilPart(matches[0].id); matchesEl.innerHTML=''; return; }
-  matchesEl.innerHTML = `<div class="suggest-scroll">` + matches.map(p=>`
-    <button type="button" class="btn btn-outline" style="display:block;width:100%;text-align:left;margin-bottom:6px;font-size:12.5px;" onclick="selectAmbilPart('${p.id}')">
-      <span class="mono">${esc(p.pn)}</span> — ${esc(p.desc)} <span style="color:var(--amber);">(${ringkasBarisPart(p)})</span> ${statusBadge(p.status)}
-    </button>`).join('') + `</div>`;
+  matchesEl.innerHTML = daftarPilihPartHtml(matches, 'selectAmbilPart');
 });
-// Pembeda baris kembar di daftar saran: unit, lokasi, WO, aging
-function ringkasBarisPart(p){
-  const wo = p.wo ? `, WO ${esc(p.wo)}` : '';
-  return `${esc(p.unit)}, ${esc(p.loc||'-')}${wo}, ${hariAging(p) ?? '-'} hari`;
-}
 function selectAmbilPart(id){
   ambilSelectedPartId = id;
   const p = parts.find(x=>x.id===id);
@@ -833,26 +813,27 @@ function selectAmbilPart(id){
   updateAmbilButtonState();
 }
 async function ambilBarang(){
-  if(!ambilSelectedPartId){ toast('Pilih parts number yang valid dari daftar stok'); return; }
+  if(!ambilSelectedPartId){ notif('Pilih parts number yang valid dari daftar stok'); return; }
   const part = parts.find(p=>p.id===ambilSelectedPartId);
-  if(!part){ toast('Data part tidak ditemukan'); return; }
+  if(!part){ notif('Data part tidak ditemukan'); return; }
   const note = document.getElementById('ax_note').value.trim();
   const nama = document.getElementById('ax_nama').value.trim();
-  if(!note){ toast('Keterangan keperluan wajib diisi'); return; }
-  if(!nama){ toast('Nama pengambil wajib diisi'); return; }
+  if(!note) return isianSalah('ax_note', 'Keterangan wajib diisi');
+  if(!nama){ notif('Nama wajib diisi'); return; }
   const woAmbil = bacaWo('ax_wo_ambil');   // WO pengambilan, boleh kosong
-  if(!woBenar(woAmbil)){ toast(PESAN_WO_SALAH); return; }
+  if(!woBenar(woAmbil)) return isianSalah('ax_wo_ambil', PESAN_WO_SALAH);
+  bersihkanGagal('btnAmbil');
 
   const btn = document.getElementById('btnAmbil'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('ambilBarang', part.id, QTY_PER_BARIS, note, nama, woAmbil);
     parts = data.parts; transactions = data.transactions;
-    toast(`Ambil barang tersimpan untuk ${part.pn}, status jadi NOT RFU`);
+    notif(`${part.desc} diambil`);
     document.getElementById('ax_pn').value=''; document.getElementById('ax_note').value=''; document.getElementById('ax_wo').value=''; document.getElementById('ax_wo_ambil').value='';
     document.getElementById('ax_found').innerHTML=''; ambilSelectedPartId=null;
-    currentSheet = part.unit; render();
-  }catch(e){ toast('Gagal: ' + (e.message||e)); }
-  btn.textContent='Simpan Ambil Barang';
+    render();
+  }catch(e){ gagalSimpan('btnAmbil', e); }
+  btn.textContent='Simpan Ambil';
   updateAmbilButtonState();
 }
 
@@ -867,12 +848,9 @@ document.getElementById('tf_pn').addEventListener('input', function(e){
   const matchesEl = document.getElementById('tf_matches');
   if(!q){ matchesEl.innerHTML=''; return; }
   const matches = parts.filter(p=>partMatchesQuery(p,q));
-  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / nama part tidak ditemukan.</div>`; return; }
+  if(matches.length===0){ matchesEl.innerHTML = `<div style="color:var(--red);font-size:12.5px;margin:4px 0 10px;">Parts number / part name tidak ditemukan.</div>`; return; }
   if(matches.length===1 && matches[0].pn.toLowerCase()===q){ selectTransferPart(matches[0].id); matchesEl.innerHTML=''; return; }
-  matchesEl.innerHTML = `<div class="suggest-scroll">` + matches.map(p=>`
-    <button type="button" class="btn btn-outline" style="display:block;width:100%;text-align:left;margin-bottom:6px;font-size:12.5px;" onclick="selectTransferPart('${p.id}')">
-      <span class="mono">${esc(p.pn)}</span> — ${esc(p.desc)} <span style="color:var(--amber);">(${ringkasBarisPart(p)})</span> ${statusBadge(p.status)}
-    </button>`).join('') + `</div>`;
+  matchesEl.innerHTML = daftarPilihPartHtml(matches, 'selectTransferPart');
 });
 function selectTransferPart(id){
   tfSelectedPartId = id;
@@ -889,33 +867,46 @@ function selectTransferPart(id){
   updateTransferButtonState();
   perbaruiFormDesktop();
 }
+// Kalimat notifikasi sesuai yang benar-benar berubah
+function kalimatUpdate(part, lokasiBaru, statusBaru){
+  const lokasi = lokasiBaru.toUpperCase();
+  const pindah = lokasi !== (part.loc || '').trim().toUpperCase();
+  const gantiStatus = statusBaru !== (part.status || '').toUpperCase();
+  if(pindah && gantiStatus) return `${part.desc} dipindah ke ${lokasi}, status ${statusBaru}`;
+  if(pindah) return `${part.desc} dipindah ke ${lokasi}`;
+  if(gantiStatus) return `${part.desc} sekarang ${statusBaru}`;
+  return `WO ${part.desc} diperbarui`;
+}
 async function transferBarang(){
-  if(!tfSelectedPartId){ toast('Pilih parts number yang valid dari daftar stok'); return; }
+  if(!tfSelectedPartId){ notif('Pilih parts number yang valid dari daftar stok'); return; }
   const part = parts.find(p=>p.id===tfSelectedPartId);
-  if(!part){ toast('Data part tidak ditemukan'); return; }
+  if(!part){ notif('Data part tidak ditemukan'); return; }
   const destLoc = document.getElementById('tf_loc').value.trim();
   const destStatus = document.getElementById('tf_status').value;
   const note = document.getElementById('tf_note').value.trim();
   const nama = document.getElementById('tf_nama').value.trim();
   const wo = bacaWo('tf_wo');
-  if(!woBenar(wo)){ toast(PESAN_WO_SALAH); return; }
-  if(!destLoc){ toast('Lokasi tujuan wajib diisi'); return; }
-  if(!nama){ toast('Nama wajib diisi'); return; }
+  if(!woBenar(wo)) return isianSalah('tf_wo', PESAN_WO_SALAH);
+  if(!destLoc) return isianSalah('tf_loc', 'Lokasi wajib diisi');
+  if(!lokasiTerdaftar('tf_loc')) return;   // pilih-lokasi.js
+  if(!nama){ notif('Nama wajib diisi'); return; }
   const woTetap = !wo || wo === (part.wo || '');
   if(destLoc.toLowerCase() === (part.loc||'').trim().toLowerCase() && destStatus === (part.status||'').toUpperCase() && woTetap){
-    toast('Tidak ada perubahan: lokasi, status, dan WO masih sama'); return;
+    notif('Belum ada yang diubah'); return;
   }
 
+  bersihkanGagal('btnTransfer');
   const btn = document.getElementById('btnTransfer'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('transferStok', part.id, QTY_PER_BARIS, destLoc, destStatus, note, nama, wo);
     parts = data.parts; transactions = data.transactions;
-    toast(`Update ${part.pn} tersimpan: ${destLoc.toUpperCase()} (${destStatus})`);
+    notif(kalimatUpdate(part, destLoc, destStatus));
     document.getElementById('tf_pn').value=''; document.getElementById('tf_loc').value=''; document.getElementById('tf_note').value='';
     siapkanWoTransfer(null);
     document.getElementById('tf_found').innerHTML=''; tfSelectedPartId=null;
-    currentSheet = part.unit; render();
-  }catch(e){ toast('Gagal: ' + (e.message||e)); }
+    populateLocationFilter();
+    render();
+  }catch(e){ gagalSimpan('btnTransfer', e); }
   btn.textContent='Simpan Update';
   updateTransferButtonState();
 }
@@ -1019,13 +1010,13 @@ async function saveEditRiwayat(){
   const note = document.getElementById('er_note').value.trim();
   const nama = document.getElementById('er_nama').value.trim();
   const errEl = document.getElementById('editRiwayatError');
-  if(!pn || !desc){ errEl.textContent = 'Parts Number dan Description wajib diisi.'; return; }
+  if(!pn || !desc){ errEl.textContent = 'Parts Number dan Part Name wajib diisi.'; return; }
   const btn = document.getElementById('btnSaveEditRiwayat');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
   try{
     await runScript('updateRiwayat', id, unit, pn, desc, note, nama);
     closeModal('editRiwayatModal');
-    toast('Riwayat berhasil diperbarui');
+    notif('Riwayat diperbarui');
     loadRiwayatPage(riwayatPage);
   }catch(e){
     errEl.textContent = e.message || 'Gagal menyimpan.';
@@ -1188,7 +1179,7 @@ function paDetailHtml(p){
         <div><dt>Aging</dt><dd>${agingPanelHtml(p)}</dd></div>
       </dl>
     </div>
-    ${p.remarks ? `<div class="pa-note"><span>Catatan</span>${esc(p.remarks)}</div>` : ''}
+    ${p.remarks ? `<div class="pa-note"><span>Keterangan</span>${esc(p.remarks)}</div>` : ''}
     <div class="pa-actions">
       <button type="button" class="pa-act take" data-pa="go-ambil" ${empty?'disabled':''}><span class="ic">${PA_ICON.take}</span><span><b>Ambil</b><small>Keluarkan untuk dipakai</small></span></button>
       <button type="button" class="pa-act move" data-pa="go-transfer" ${empty?'disabled':''}><span class="ic">${PA_ICON.move}</span><span><b>Update</b><small>Ubah lokasi / status</small></span></button>
@@ -1197,9 +1188,9 @@ function paDetailHtml(p){
 }
 function paAmbilHtml(p){
   return paContextHtml(p) + `
-    <div class="field"><label for="pa_note">Keperluan</label><input id="pa_note" class="mono" placeholder="cth: Perbaikan unit E5138" autocomplete="off"></div>
+    <div class="field"><label for="pa_note">Keterangan</label><input id="pa_note" class="mono" placeholder="cth: Perbaikan unit E5138" autocomplete="off"></div>
     <div class="field"><label for="pa_wo_ambil">WO pengambilan</label><input id="pa_wo_ambil" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="cth: ${CONTOH_WO}"></div>
-    <div class="field"><label for="pa_nama">Nama pengambil</label><input id="pa_nama" class="mono nama-login" value="${esc(namaLogin())}" readonly tabindex="-1"></div>
+    <div class="field"><label for="pa_nama">Nama</label><input id="pa_nama" class="mono nama-login" value="${esc(namaLogin())}" readonly tabindex="-1"></div>
     <div class="pa-err" id="pa_err" role="alert"></div>
     <button type="button" class="btn btn-amber pa-submit" id="pa_submit" data-pa="submit-ambil" disabled>Ambil</button>`;
 }
@@ -1211,13 +1202,13 @@ function paTransferHtml(p){
   const chips = [...count.entries()].filter(([l])=>l!==here).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l])=>l);
   const st = (p.status||'RFU').toUpperCase();
   return paContextHtml(p) + `
-    <div class="field"><label for="pa_loc">Lokasi tujuan</label>
-      <input id="pa_loc" class="mono" list="loc_datalist" autocomplete="off" value="${esc(here)}" placeholder="cth: Laydown, Logistik, Lemari Hijau">
+    <div class="field"><label for="pa_loc">Lokasi</label>
+      <input id="pa_loc" class="mono" autocomplete="off" value="${esc(here)}" placeholder="cth: Laydown, Logistik, Lemari Hijau">
       ${chips.length ? `<div class="pa-chips">${chips.map(l=>`<button type="button" class="pa-chip" data-pa="loc" data-loc="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="field"><label for="pa_wo">No. WO</label>
+    <div class="field"><label for="pa_wo">WO</label>
       <input id="pa_wo" class="mono" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="${esc(p.wo || 'cth: ' + CONTOH_WO)}"></div>
-    <div class="field"><label>Status di tujuan</label>
+    <div class="field"><label>Status</label>
       <div class="pa-seg" role="radiogroup">
         <label class="rfu ${st==='RFU'?'on':''}"><input type="radio" name="pa_status" value="RFU" ${st==='RFU'?'checked':''}>RFU</label>
         <label class="not ${st==='NOT RFU'?'on':''}"><input type="radio" name="pa_status" value="NOT RFU" ${st==='NOT RFU'?'checked':''}>NOT RFU</label>
@@ -1297,6 +1288,7 @@ function paBind(p){
 
 async function paSubmit(kind){
   const p = paPart(); if(!p || paState.busy) return;
+  if(kind === 'transfer' && !lokasiTerdaftar('pa_loc')) return;   // pilih-lokasi.js
   const errEl = document.getElementById('pa_err');
   const btn = document.getElementById('pa_submit');
   const val = id => (document.getElementById(id)?.value || '').trim();
@@ -1304,25 +1296,25 @@ async function paSubmit(kind){
   paState.busy = true; btn.disabled = true; btn.textContent = 'Menyimpan...';
   errEl.textContent = '';
   try{
-    let data, msg;
+    let data, kalimat;
     if(kind === 'ambil'){
       data = await runScript('ambilBarang', p.id, QTY_PER_BARIS, val('pa_note'), val('pa_nama'), val('pa_wo_ambil'));
-      msg = `Ambil ${p.pn} tersimpan, status jadi NOT RFU`;
+      kalimat = `${p.desc} diambil`;
     } else if(kind === 'transfer'){
       const loc = val('pa_loc');
       const st = document.querySelector('input[name="pa_status"]:checked')?.value || 'RFU';
       data = await runScript('transferStok', p.id, QTY_PER_BARIS, loc, st, val('pa_note'), val('pa_nama'), val('pa_wo'));
-      msg = `Update ${p.pn} tersimpan: ${loc.toUpperCase()} (${st})`;
+      kalimat = kalimatUpdate(p, loc, st);
     }
     parts = data.parts;
     paState.busy = false;
     closePartSheet();
-    toast(msg);
+    notif(kalimat);
     populateLocationFilter();
     render();
   }catch(e){
     paState.busy = false;
-    errEl.textContent = e.message || 'Gagal menyimpan. Cek koneksi lalu coba lagi.';
+    errEl.textContent = pesanGagal(e);
     btn.textContent = idleText;
     btn.disabled = false;
     paUpdate();
@@ -1386,7 +1378,7 @@ async function paSubmit(kind){
 function paOnDataChanged(){
   if(!paState.open || paState.busy) return;
   const p = paPart();
-  if(!p){ closePartSheet(); toast('Baris ini baru saja dihapus dari perangkat lain'); return; }
+  if(!p){ closePartSheet(); notif('Baris ini baru saja dihapus dari perangkat lain'); return; }
   if(paState.view === 'detail'){ paRender(); return; }
   // Form Ambil / Transfer sedang diisi: isian user tidak dihapus
   if(paState.view === 'ambil' || paState.view === 'transfer') paUpdate();

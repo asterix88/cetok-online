@@ -25,8 +25,8 @@ const AKSI_LOG = {
 
 // Nama kolom di database -> label yang tampil di kartu
 const LABEL_KOLOM_LOG = {
-  unit: 'Unit', pn: 'Parts Number', desc: 'Deskripsi', loc: 'Lokasi',
-  qty: 'Qty', status: 'Status', remarks: 'Remarks', wo: 'WO',
+  unit: 'Unit', pn: 'Parts Number', desc: 'Part Name', loc: 'Lokasi',
+  qty: 'Qty', status: 'Status', remarks: 'Keterangan', wo: 'WO',
   aging: 'Aging sejak', note: 'Keterangan', nama: 'Nama',
 };
 
@@ -62,7 +62,7 @@ async function loadLogPage(page){
     p_sampai: document.getElementById('log_sampai').value || null,
     p_nrp: document.getElementById('log_admin').value || null,
   });
-  if(error){ toast('Gagal memuat log: ' + error.message); return; }
+  if(error){ notif('Log belum bisa dimuat. Cek koneksi, lalu coba lagi.'); return; }
 
   logPage = page;
   logRows = data.rows || [];
