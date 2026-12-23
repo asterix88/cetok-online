@@ -1,48 +1,82 @@
 // =====================================================================
-// notif.js -- Notifikasi singkat di bawah layar
+// notif.js -- Tiga cara memberi tahu pengguna
 //
-//   notif('Lokasi wajib diisi')               pesan biasa
-//   notifBerhasil('PIN tersimpan')            transaksi berhasil (HP bergetar)
-//   notifPart('Ambil tersimpan', part, 'NOT RFU')   berhasil + data part-nya
-//   notifGagal('Gagal menyimpan', pesanError) gagal, tampil lebih lama
+//   notif('TURBOCHARGER diambil')
+//       Hasil yang sudah beres. Satu kalimat di bawah layar, hilang sendiri.
+//   isianSalah('in_wo', 'WO harus 12 angka')
+//       Isian perlu dibetulkan. Pesan tepat di bawah isiannya, hilang
+//       begitu isian itu diubah.
+//   gagalSimpan('btnAmbil', error)
+//       Data belum tersimpan. Pesan di dekat tombol simpan dan menetap
+//       sampai dicoba lagi; isian form tidak dihapus.
 //
-// Dimuat SETELAH script.js (memakai esc, statusBadge).
+// Dimuat SETELAH script.js.
 // =====================================================================
 
 const LAMA_NOTIF_MS = 4000;
-const LAMA_NOTIF_GAGAL_MS = 7000;
-const LAMA_GETAR_MS = 60;
-const MAKS_NOTIF = 3;   // yang paling lama dibuang kalau lebih dari ini
+const PESAN_KONEKSI_PUTUS = 'Belum tersimpan, koneksi terputus. Coba lagi.';
 
-function tampilkanNotif(judul, rincianHtml, gagal){
-  const wadah = document.getElementById('notif');
-  const el = document.createElement('div');
-  el.className = gagal ? 'notif gagal' : 'notif';
-  el.innerHTML = `<b>${esc(judul)}</b>${rincianHtml ? `<div class="notif-rincian">${rincianHtml}</div>` : ''}`;
-  el.addEventListener('click', () => el.remove());
-  wadah.append(el);
-  while(wadah.children.length > MAKS_NOTIF) wadah.firstElementChild.remove();
-  setTimeout(() => el.remove(), gagal ? LAMA_NOTIF_GAGAL_MS : LAMA_NOTIF_MS);
+let notifTimer = null;
+
+// Satu notifikasi pada satu waktu: yang baru menggantikan yang lama
+function notif(kalimat){
+  const el = document.getElementById('notif');
+  el.textContent = kalimat;
+  el.classList.add('tampil');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('tampil'), LAMA_NOTIF_MS);
 }
 
-function notif(judul){
-  tampilkanNotif(judul, '', false);
+
+function tutupNotif(){
+  document.getElementById('notif').classList.remove('tampil');
 }
 
-function notifBerhasil(judul, rincianHtml = ''){
-  if(navigator.vibrate) navigator.vibrate(LAMA_GETAR_MS);
-  tampilkanNotif(judul, rincianHtml, false);
+
+// ---- Isian perlu dibetulkan ---------------------------------------------
+
+// isian: id atau elemen <input>. Selalu mengembalikan false, supaya
+// pemanggil bisa menulis: return isianSalah(...)
+function isianSalah(isian, pesan){
+  const el = typeof isian === 'string' ? document.getElementById(isian) : isian;
+  tutupNotif();   // hasil sebelumnya jangan menutupi pesan baru
+  hapusPesanIsian(el);
+  const teks = document.createElement('div');
+  teks.className = 'pesan-salah';
+  teks.setAttribute('role', 'alert');
+  teks.textContent = pesan;
+  el.setAttribute('aria-invalid', 'true');
+  (el.closest('.wo-inp, .qty-step') || el).after(teks);
+  el.focus();
+  el.addEventListener('input', () => hapusPesanIsian(el), { once: true });
+  return false;
 }
 
-// part: { desc, pn, loc }. status = status part setelah disimpan.
-function notifPart(judul, part, status){
-  notifBerhasil(judul, `
-    <span>${esc(part.desc)}</span>
-    <span class="mono">${esc(part.pn)}</span>
-    ${part.loc ? `<span>${esc(part.loc.toUpperCase())}</span>` : ''}
-    ${statusBadge(status)}`);
+function hapusPesanIsian(el){
+  el.removeAttribute('aria-invalid');
+  const wadah = el.closest('.wo-inp, .qty-step') || el;
+  wadah.parentElement.querySelector(':scope > .pesan-salah')?.remove();
 }
 
-function notifGagal(judul, pesan = ''){
-  tampilkanNotif(judul, esc(pesan), true);
+
+// ---- Gagal menyimpan ----------------------------------------------------
+
+function pesanGagal(error){
+  const asli = error?.message || '';
+  return !asli || /failed to fetch|network|load failed/i.test(asli) ? PESAN_KONEKSI_PUTUS : asli;
+}
+
+function gagalSimpan(idTombol, error){
+  tutupNotif();
+  bersihkanGagal(idTombol);
+  const teks = document.createElement('div');
+  teks.className = 'pesan-salah pesan-gagal';
+  teks.setAttribute('role', 'alert');
+  teks.textContent = pesanGagal(error);
+  document.getElementById(idTombol).before(teks);
+}
+
+function bersihkanGagal(idTombol){
+  const sebelum = document.getElementById(idTombol).previousElementSibling;
+  if(sebelum?.matches('.pesan-gagal')) sebelum.remove();
 }

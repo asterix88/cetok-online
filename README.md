@@ -25,7 +25,7 @@ sql/         perubahan database, dijalankan manual di Supabase
 | `edit-baris.css` | edit langsung di baris stok (admin) |
 | `log-admin.css` | halaman Log Admin |
 | `pilih-part.css` | daftar hasil cari part di Ambil dan Update |
-| `notif.css` | notifikasi singkat |
+| `notif.css` | notifikasi, pesan salah isi, pesan gagal simpan |
 | `layar.css` | penyesuaian HP dan laptop kecil |
 
 ## File JS
@@ -36,7 +36,7 @@ Urutan `<script>` di `index.html` penting: `script.js` dimuat pertama,
 | File | Isi |
 |---|---|
 | `script.js` | inti: koneksi Supabase, tab Stok, Ambil, Transfer, Input, Riwayat |
-| `notif.js` | notifikasi singkat (berhasil, gagal, isian kurang) |
+| `notif.js` | `notif()` hasil berhasil, `isianSalah()` pesan di bawah isian, `gagalSimpan()` pesan di dekat tombol simpan |
 | `wo.js` | kolom WO di form |
 | `aging.js` | hitungan aging (hari sejak input) |
 | `pilih-part.js` | daftar hasil cari part di Ambil dan Update |

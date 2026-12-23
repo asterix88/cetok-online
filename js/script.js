@@ -43,6 +43,7 @@ const LABEL_SIMPAN_UPDATE = 'Update komponen?';
 const JUDUL_TAB = { stok:'Komponen', ambil:'Ambil', transfer:'Update', input:'Input', riwayat:'Riwayat', log:'Log' };
 
 function switchTab(tabName){
+  tutupNotif();   // notif.js
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
   document.getElementById('judulHalaman').textContent = JUDUL_TAB[tabName] || '';
   document.body.dataset.tab = tabName;   // dipakai CSS desktop: ringkasan RFU hanya di tab Stok
@@ -728,20 +729,23 @@ async function inputBarang(){
   const remarks = document.getElementById('in_remarks').value.trim();
   const nama = document.getElementById('in_nama').value.trim();
   const wo = bacaWo('in_wo');
-  if(!pn || !desc){ notif('Parts Number dan Part Name wajib diisi'); return; }
-  if(!woBenar(wo)){ notif(PESAN_WO_SALAH); return; }
-  if(!qty || qty<=0){ notif('Qty harus lebih dari 0'); return; }
+  if(!pn) return isianSalah('in_pn', 'Parts Number wajib diisi');
+  if(!desc) return isianSalah('in_desc', 'Part Name wajib diisi');
+  if(!loc) return isianSalah('in_loc', 'Lokasi wajib diisi');
+  if(!woBenar(wo)) return isianSalah('in_wo', PESAN_WO_SALAH);
+  if(!Number.isInteger(qty) || qty<=0) return isianSalah('in_qty', 'Qty harus angka bulat, minimal 1');
   if(!nama){ notif('Nama wajib diisi'); return; }
 
+  bersihkanGagal('btnInput');
 
   const btn = document.getElementById('btnInput'); btn.disabled = true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('inputBarang', unit, pn, desc, loc, qty, nama, status, remarks, wo);
     parts = data.parts; transactions = data.transactions;
-    notifPart('Input tersimpan', { desc, pn, loc }, status);
+    notif(`${desc.toUpperCase()} ditambahkan ke ${loc.toUpperCase()}`);
     document.getElementById('in_pn').value=''; document.getElementById('in_desc').value=''; document.getElementById('in_loc').value=''; document.getElementById('in_qty').value=''; document.getElementById('in_status').value='RFU'; document.getElementById('in_remarks').value=''; document.getElementById('in_wo').value='';
     render();
-  }catch(e){ notifGagal('Gagal menyimpan', e.message || String(e)); }
+  }catch(e){ gagalSimpan('btnInput', e); }
   btn.textContent='Simpan Input';
   updateInputButtonState();
 }
@@ -812,20 +816,21 @@ async function ambilBarang(){
   if(!part){ notif('Data part tidak ditemukan'); return; }
   const note = document.getElementById('ax_note').value.trim();
   const nama = document.getElementById('ax_nama').value.trim();
-  if(!note){ notif('Keterangan wajib diisi'); return; }
+  if(!note) return isianSalah('ax_note', 'Keterangan wajib diisi');
   if(!nama){ notif('Nama wajib diisi'); return; }
   const woAmbil = bacaWo('ax_wo_ambil');   // WO pengambilan, boleh kosong
-  if(!woBenar(woAmbil)){ notif(PESAN_WO_SALAH); return; }
+  if(!woBenar(woAmbil)) return isianSalah('ax_wo_ambil', PESAN_WO_SALAH);
+  bersihkanGagal('btnAmbil');
 
   const btn = document.getElementById('btnAmbil'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('ambilBarang', part.id, QTY_PER_BARIS, note, nama, woAmbil);
     parts = data.parts; transactions = data.transactions;
-    notifPart('Ambil tersimpan', part, 'NOT RFU');
+    notif(`${part.desc} diambil`);
     document.getElementById('ax_pn').value=''; document.getElementById('ax_note').value=''; document.getElementById('ax_wo').value=''; document.getElementById('ax_wo_ambil').value='';
     document.getElementById('ax_found').innerHTML=''; ambilSelectedPartId=null;
     render();
-  }catch(e){ notifGagal('Gagal menyimpan', e.message || String(e)); }
+  }catch(e){ gagalSimpan('btnAmbil', e); }
   btn.textContent='Simpan Ambil';
   updateAmbilButtonState();
 }
@@ -860,6 +865,16 @@ function selectTransferPart(id){
   updateTransferButtonState();
   perbaruiFormDesktop();
 }
+// Kalimat notifikasi sesuai yang benar-benar berubah
+function kalimatUpdate(part, lokasiBaru, statusBaru){
+  const lokasi = lokasiBaru.toUpperCase();
+  const pindah = lokasi !== (part.loc || '').trim().toUpperCase();
+  const gantiStatus = statusBaru !== (part.status || '').toUpperCase();
+  if(pindah && gantiStatus) return `${part.desc} dipindah ke ${lokasi}, status ${statusBaru}`;
+  if(pindah) return `${part.desc} dipindah ke ${lokasi}`;
+  if(gantiStatus) return `${part.desc} sekarang ${statusBaru}`;
+  return `WO ${part.desc} diperbarui`;
+}
 async function transferBarang(){
   if(!tfSelectedPartId){ notif('Pilih parts number yang valid dari daftar stok'); return; }
   const part = parts.find(p=>p.id===tfSelectedPartId);
@@ -869,24 +884,25 @@ async function transferBarang(){
   const note = document.getElementById('tf_note').value.trim();
   const nama = document.getElementById('tf_nama').value.trim();
   const wo = bacaWo('tf_wo');
-  if(!woBenar(wo)){ notif(PESAN_WO_SALAH); return; }
-  if(!destLoc){ notif('Lokasi wajib diisi'); return; }
+  if(!woBenar(wo)) return isianSalah('tf_wo', PESAN_WO_SALAH);
+  if(!destLoc) return isianSalah('tf_loc', 'Lokasi wajib diisi');
   if(!nama){ notif('Nama wajib diisi'); return; }
   const woTetap = !wo || wo === (part.wo || '');
   if(destLoc.toLowerCase() === (part.loc||'').trim().toLowerCase() && destStatus === (part.status||'').toUpperCase() && woTetap){
-    notif('Tidak ada perubahan: lokasi, status, dan WO masih sama'); return;
+    notif('Belum ada yang diubah'); return;
   }
 
+  bersihkanGagal('btnTransfer');
   const btn = document.getElementById('btnTransfer'); btn.disabled=true; btn.textContent='Menyimpan...';
   try{
     const data = await runScript('transferStok', part.id, QTY_PER_BARIS, destLoc, destStatus, note, nama, wo);
     parts = data.parts; transactions = data.transactions;
-    notifPart('Update tersimpan', { ...part, loc: destLoc }, destStatus);
+    notif(kalimatUpdate(part, destLoc, destStatus));
     document.getElementById('tf_pn').value=''; document.getElementById('tf_loc').value=''; document.getElementById('tf_note').value='';
     siapkanWoTransfer(null);
     document.getElementById('tf_found').innerHTML=''; tfSelectedPartId=null;
     render();
-  }catch(e){ notifGagal('Gagal menyimpan', e.message || String(e)); }
+  }catch(e){ gagalSimpan('btnTransfer', e); }
   btn.textContent='Simpan Update';
   updateTransferButtonState();
 }
@@ -996,7 +1012,7 @@ async function saveEditRiwayat(){
   try{
     await runScript('updateRiwayat', id, unit, pn, desc, note, nama);
     closeModal('editRiwayatModal');
-    notifBerhasil('Riwayat tersimpan');
+    notif('Riwayat diperbarui');
     loadRiwayatPage(riwayatPage);
   }catch(e){
     errEl.textContent = e.message || 'Gagal menyimpan.';
@@ -1275,25 +1291,25 @@ async function paSubmit(kind){
   paState.busy = true; btn.disabled = true; btn.textContent = 'Menyimpan...';
   errEl.textContent = '';
   try{
-    let data, judul, partBaru, status;
+    let data, kalimat;
     if(kind === 'ambil'){
       data = await runScript('ambilBarang', p.id, QTY_PER_BARIS, val('pa_note'), val('pa_nama'), val('pa_wo_ambil'));
-      judul = 'Ambil tersimpan'; partBaru = p; status = 'NOT RFU';
+      kalimat = `${p.desc} diambil`;
     } else if(kind === 'transfer'){
       const loc = val('pa_loc');
       const st = document.querySelector('input[name="pa_status"]:checked')?.value || 'RFU';
       data = await runScript('transferStok', p.id, QTY_PER_BARIS, loc, st, val('pa_note'), val('pa_nama'), val('pa_wo'));
-      judul = 'Update tersimpan'; partBaru = { ...p, loc }; status = st;
+      kalimat = kalimatUpdate(p, loc, st);
     }
     parts = data.parts;
     paState.busy = false;
     closePartSheet();
-    notifPart(judul, partBaru, status);
+    notif(kalimat);
     populateLocationFilter();
     render();
   }catch(e){
     paState.busy = false;
-    errEl.textContent = e.message || 'Gagal menyimpan. Cek koneksi lalu coba lagi.';
+    errEl.textContent = pesanGagal(e);
     btn.textContent = idleText;
     btn.disabled = false;
     paUpdate();
