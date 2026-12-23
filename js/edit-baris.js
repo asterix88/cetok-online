@@ -3,8 +3,9 @@
 //
 // Desktop (tabel): ikon pensil di kolom paling kanan setiap baris.
 // HP (kartu)     : ikon pensil di kanan kartu.
-// Klik pensil -> kolom di baris itu jadi isian, pensil diganti 3 ikon:
+// Klik pensil -> baris / kartu itu berubah jadi form (ebFormHtml) dengan 3 ikon:
 //   ✓ simpan, ✗ batal, sampah = hapus (minta konfirmasi dulu).
+// Di tabel, form memakai selebar tabel supaya isian (terutama Keterangan) lega.
 //
 // Simpan lewat RPC yang sudah ada: update_part, ubah_wo_part, delete_part
 // (lihat runScript di script.js), plus ubah_aging_part (sql/08-ubah-aging.sql)
@@ -64,8 +65,8 @@ function ebTanggalIso(waktu){
 }
 
 // Satu isian. nama = kunci di draft (unit, pn, desc, status, wo, loc, qty, remarks, aging)
-function ebIsian(nama, d, kelas, label){
-  const k = `class="eb-in ${kelas}" data-isi="${nama}" aria-label="${label}"`;
+function ebIsian(nama, d){
+  const k = `class="eb-in" data-isi="${nama}"`;
   if(nama === 'unit')   return `<select ${k}>${ebOpsiUnit(d.unit)}</select>`;
   if(nama === 'status') return `<select ${k}>${ebOpsiStatus(d.status)}</select>`;
   if(nama === 'qty')    return `<input ${k} type="number" min="0" inputmode="numeric" value="${esc(d.qty)}">`;
@@ -84,45 +85,36 @@ function ebDraftDari(p){
   };
 }
 
-// Desktop: isi kolom-kolom baris tabel yang sedang diedit
-function ebIsiBarisTabel(tr){
-  const d = ebState.draft;
-  tr.classList.add('eb-edit');
-  tr.querySelector('td.part-col').innerHTML = ebIsian('desc', d, 'desc', 'Parts description');
-  tr.querySelector('td.pn-gabung').innerHTML = ebIsian('pn', d, 'pn', 'Parts number');
-  tr.querySelector('td.unit-col').innerHTML = ebIsian('unit', d, 'unit', 'Unit');
-  tr.querySelector('td.status-col').innerHTML = ebIsian('status', d, 'status', 'Status');
-  tr.querySelector('td.wo-col').innerHTML = ebIsian('wo', d, 'wo', LABEL_WO_STOK);
-  tr.querySelector('td.loc').innerHTML = ebIsian('loc', d, 'lok', 'Lokasi');
-  tr.querySelector('td.qty').innerHTML = ebIsian('qty', d, 'qty', 'Qty');
-  tr.querySelector('td.ket-col').innerHTML = ebIsian('remarks', d, 'ket', 'Keterangan');
-  tr.querySelector('td.ag-col').innerHTML = ebIsian('aging', d, 'tgl', 'Aging sejak');
-  tr.querySelector('td.eb-aksi').innerHTML = ebTombolEditHtml();
-  if(ebState.tanyaHapus){
-    tr.insertAdjacentHTML('afterend',
-      `<tr class="eb-konf" data-untuk="${esc(ebState.id)}"><td colspan="${tr.children.length}">${ebKonfirmasiHtml()}</td></tr>`);
-  }
+// Form edit, dipakai di tabel (desktop) dan kartu (HP).
+// Susunan kolomnya diatur di edit-baris.css lewat kelas .eb-f-<nama>.
+function ebFormHtml(){
+  const kolom = (nama, label) =>
+    `<label class="eb-f-${nama}">${label}${ebIsian(nama, ebState.draft)}</label>`;
+  return `
+    <div class="eb-form">
+      ${kolom('desc', 'Part Name')}
+      ${kolom('pn', 'Parts Number')}
+      ${kolom('unit', 'Unit')}
+      ${kolom('status', 'Status')}
+      ${kolom('loc', 'Lokasi')}
+      ${kolom('qty', 'Qty')}
+      ${kolom('wo', LABEL_WO_STOK)}
+      ${kolom('aging', 'Aging sejak')}
+      ${kolom('remarks', 'Keterangan')}
+      <div class="eb-kaki">${ebState.tanyaHapus ? ebKonfirmasiHtml() : ebTombolEditHtml()}</div>
+    </div>`;
 }
 
-// HP: ganti isi kartu yang sedang diedit dengan form
+// Desktop: satu sel selebar tabel berisi form
+function ebIsiBarisTabel(tr){
+  tr.classList.add('eb-edit');
+  tr.innerHTML = `<td colspan="${tr.children.length}">${ebFormHtml()}</td>`;
+}
+
+// HP: isi kartu diganti form
 function ebIsiKartu(kartu){
-  const d = ebState.draft;
-  const isian = (nama, label, penuh) =>
-    `<label class="${penuh ? 'penuh' : ''}">${label}${ebIsian(nama, d, '', label)}</label>`;
   kartu.classList.add('eb-edit');
-  kartu.innerHTML = `
-    <div class="eb-form">
-      ${isian('desc', 'Parts description', true)}
-      ${isian('pn', 'Parts number', true)}
-      ${isian('unit', 'Unit')}
-      ${isian('status', 'Status')}
-      ${isian('loc', 'Lokasi')}
-      ${isian('qty', 'Qty')}
-      ${isian('wo', LABEL_WO_STOK)}
-      ${isian('aging', 'Aging sejak')}
-      ${isian('remarks', 'Keterangan', true)}
-    </div>
-    <div class="eb-kaki">${ebState.tanyaHapus ? ebKonfirmasiHtml() : ebTombolEditHtml()}</div>`;
+  kartu.innerHTML = ebFormHtml();
 }
 
 
@@ -244,10 +236,8 @@ function ebHapus(){
 
 // ---- Event ------------------------------------------------------------
 
-// Cari id baris dari elemen yang diklik (baris tabel, baris konfirmasi, atau kartu)
+// Cari id baris dari elemen yang diklik (baris tabel atau kartu)
 function ebIdDari(el){
-  const konf = el.closest('tr.eb-konf');
-  if(konf) return konf.dataset.untuk;
   const baris = el.closest('#stokTableBody tr[data-id], #stokKartu .sk[data-id]');
   return baris ? baris.dataset.id : null;
 }
