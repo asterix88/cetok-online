@@ -21,37 +21,37 @@
 .eb-in:focus{outline:none;border-color:var(--text-muted);box-shadow:none;}
 select.eb-in{padding-right:4px;}
 
-/* ---- Desktop: baris tabel yang sedang diedit ---- */
-#tab-stok tr.eb-edit td{background:var(--surface-2);vertical-align:middle;padding-left:6px;padding-right:6px;}
-#tab-stok tr.eb-edit td.unit-col{padding-left:14px;}
-.eb-in.desc{min-width:120px;}
-.eb-in.pn{min-width:110px;}
-.eb-in.unit{min-width:100px;}
-.eb-in.status{min-width:92px;}
-.eb-in.wo{min-width:116px;}
-.eb-in.lok{min-width:80px;}
-.eb-in.qty{min-width:52px;text-align:right;}
-.eb-in.ket{min-width:72px;}
-.eb-in.tgl{min-width:128px;padding-right:4px;}
-
 /* Layar desktop sempit: tabel boleh digeser ke samping, jangan terpotong */
 @media (min-width:900px){
   #tab-stok .card{overflow-x:auto;}
 }
 
-#tab-stok tr.eb-konf td{display:table-cell;background:var(--surface-2);text-align:right;padding:0 14px 10px;}
-#tab-stok tr.eb-edit:has(+ tr.eb-konf) td{border-bottom:none;}
 .eb-konfirmasi{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;white-space:nowrap;}
 .eb-teks-btn{padding:6px 4px;border:none;background:none;color:var(--text);font:600 12.5px 'Inter',sans-serif;cursor:pointer;}
 .eb-teks-btn.merah{color:var(--red);}
 
+/* ---- Form edit (tabel & kartu) ---- */
+.eb-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.eb-form label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;font-weight:500;color:var(--text-muted);}
+.eb-form .eb-in{height:36px;font-size:13px;}
+.eb-f-desc,.eb-f-pn,.eb-f-remarks,.eb-kaki{grid-column:1 / -1;}
+.eb-kaki{display:flex;justify-content:flex-end;align-items:center;height:36px;}
+.eb-kaki .eb-btn{width:36px;height:36px;}
+.eb-kaki .eb-btn svg{width:18px;height:18px;}
+
 /* ---- HP: kartu stok ---- */
 .sk .eb-tombol{align-self:flex-start;margin:-4px -8px 0 0;}
 .sk.eb-edit{display:block;background:var(--surface-2);cursor:default;}
-.eb-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.eb-form label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:11px;font-weight:500;color:var(--text-muted);}
-.eb-form .penuh{grid-column:1 / -1;}
-.eb-form .eb-in{height:36px;font-size:13px;}
-.eb-kaki{display:flex;justify-content:flex-end;align-items:center;margin-top:12px;}
-.eb-kaki .eb-btn{width:36px;height:36px;}
-.eb-kaki .eb-btn svg{width:18px;height:18px;}
+
+/* ---- Desktop: form selebar tabel, 12 kolom ----
+   baris 1: Part Name, Parts Number, Unit, Status
+   baris 2: Lokasi, Qty, WO/PO Repair, Aging sejak
+   baris 3: Keterangan + tombol */
+@media (min-width:900px){
+  #tab-stok tr.eb-edit td{background:var(--surface-2);padding:16px 14px;cursor:default;}
+  .eb-form{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:end;}
+  .eb-f-desc,.eb-f-loc{grid-column:span 4;}
+  .eb-f-pn,.eb-f-wo,.eb-f-aging,.eb-f-unit,.eb-kaki{grid-column:span 3;}
+  .eb-f-status,.eb-f-qty{grid-column:span 2;}
+  .eb-f-remarks{grid-column:span 9;}
+}
