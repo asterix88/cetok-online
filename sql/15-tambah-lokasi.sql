@@ -13,7 +13,7 @@
 --
 -- Data stok dan riwayat tidak diubah. Web stock-spareparts dan bot WA
 -- tetap jalan karena nama dan parameter fungsi lama tidak berubah.
--- Jalankan SETELAH 14. Aman dijalankan ulang. Kalau 11 dijalankan ulang,
+-- Jalankan SETELAH 13. Aman dijalankan ulang. Kalau 11 dijalankan ulang,
 -- jalankan file ini sekali lagi (11 menulis ulang lokasi_rotable).
 --
 -- Menghapus lokasi yang salah ditambah (pindahkan dulu part-nya):
