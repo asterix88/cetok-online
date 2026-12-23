@@ -26,8 +26,9 @@
   .app > main{padding-left:20px;padding-right:20px;}
   .judul-halaman,.stats{margin-left:20px;}
   .top-actions{margin-right:20px;}
-  .stok-alat .filter-btn{min-width:124px;}
-  #urutBtn{flex-shrink:0;min-width:112px;}
+  .stok-alat .filter-btn{flex:none;min-width:0;}
+  .stok-alat .stok-cari{min-width:140px;}
+  #urutBtn{flex:none;}
 }
 @media (min-width:900px) and (max-width:1023px){
   .stok-alat{flex-wrap:wrap;}
